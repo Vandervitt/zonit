@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { SpeedInsights } from "@vercel/speed-insights/next";
 import { WebAnalytics } from "@/components/WebAnalytics";
 import { FirstTouchCapture } from "@/components/attribution/FirstTouch";
 import { SITE_URL } from "@/lib/seo/site";
@@ -29,7 +28,6 @@ export default function RootLayout({
         <Providers>{children}</Providers>
         <WebAnalytics />
         <FirstTouchCapture />
-        <SpeedInsights />
       </body>
     </html>
   );

@@ -16,17 +16,26 @@ interface HeroProps {
   logo?: string;
   layout?: HeroLayout; // 反同质化布局变体；缺省 background（与改造前一致）
   preview?: PreviewMode;   // 预览渲染：不完整 CTA 显示占位而非隐藏
+  /** 嵌入到营销画廊等宿主页面时降级标题标签，避免整页出现双 <h1>。 */
+  embedded?: boolean;
 }
 
-export function Hero({ data, contact, theme, logo, layout = "background", preview }: HeroProps) {
-  if (layout === "centered") return <HeroCentered data={data} contact={contact} theme={theme} logo={logo} preview={preview} />;
+function HeroHeading({ className, children, embedded }: { className: string; children: string; embedded?: boolean }) {
+  if (embedded) {
+    return <p role="presentation" className={className}>{children}</p>;
+  }
+  return <h1 className={className}>{children}</h1>;
+}
+
+export function Hero({ data, contact, theme, logo, layout = "background", preview, embedded }: HeroProps) {
+  if (layout === "centered") return <HeroCentered data={data} contact={contact} theme={theme} logo={logo} preview={preview} embedded={embedded} />;
   if (layout === "split-right" || layout === "split-left")
-    return <HeroSplit data={data} contact={contact} theme={theme} logo={logo} preview={preview} side={layout === "split-left" ? "left" : "right"} />;
-  return <HeroBackground data={data} contact={contact} theme={theme} logo={logo} preview={preview} />;
+    return <HeroSplit data={data} contact={contact} theme={theme} logo={logo} preview={preview} embedded={embedded} side={layout === "split-left" ? "left" : "right"} />;
+  return <HeroBackground data={data} contact={contact} theme={theme} logo={logo} preview={preview} embedded={embedded} />;
 }
 
 /** 原始布局：淡背景图 + 左对齐堆叠，展示图在下（改造前逐字节一致，守零回归）。 */
-function HeroBackground({ data, contact, theme, logo, preview }: { data: HeroSection; contact: PageContact; theme: RendererTheme; logo?: string; preview?: PreviewMode }) {
+function HeroBackground({ data, contact, theme, logo, preview, embedded }: { data: HeroSection; contact: PageContact; theme: RendererTheme; logo?: string; preview?: PreviewMode; embedded?: boolean }) {
   return (
     <section className="relative overflow-hidden bg-gradient-to-b from-slate-50 to-white">
       {data.backgroundImage && (
@@ -38,9 +47,9 @@ function HeroBackground({ data, contact, theme, logo, preview }: { data: HeroSec
           <img src={logo} alt="" className="mb-5 h-10 w-auto" />
         ) : null}
         {data.badge && <Badge badge={data.badge} theme={theme} />}
-        <h1 className="mt-5 max-w-3xl text-4xl font-extrabold leading-[1.1] tracking-tight text-slate-900 sm:text-5xl">
+        <HeroHeading embedded={embedded} className="mt-5 max-w-3xl text-4xl font-extrabold leading-[1.1] tracking-tight text-slate-900 sm:text-5xl">
           {data.title}
-        </h1>
+        </HeroHeading>
         {data.subtitle && <p className="mt-4 max-w-xl text-base text-slate-600 sm:text-lg">{data.subtitle}</p>}
         <div className="mt-7 flex flex-wrap gap-3">
           <Cta cta={data.cta} contact={contact} theme={theme} preview={preview} />
@@ -61,6 +70,7 @@ function HeroSplit({
   logo,
   side,
   preview,
+  embedded,
 }: {
   data: HeroSection;
   contact: PageContact;
@@ -68,6 +78,7 @@ function HeroSplit({
   logo?: string;
   side: "left" | "right";
   preview?: PreviewMode;
+  embedded?: boolean;
 }) {
   return (
     <section className="relative overflow-hidden bg-gradient-to-b from-slate-50 to-white">
@@ -78,9 +89,9 @@ function HeroSplit({
             <img src={logo} alt="" className="mb-5 h-10 w-auto" />
           ) : null}
           {data.badge && <Badge badge={data.badge} theme={theme} />}
-          <h1 className="mt-5 text-4xl font-extrabold leading-[1.1] tracking-tight text-slate-900 sm:text-5xl">
+          <HeroHeading embedded={embedded} className="mt-5 text-4xl font-extrabold leading-[1.1] tracking-tight text-slate-900 sm:text-5xl">
             {data.title}
-          </h1>
+          </HeroHeading>
           {data.subtitle && <p className="mt-4 text-base text-slate-600 sm:text-lg">{data.subtitle}</p>}
           <div className="mt-7 flex flex-wrap gap-3">
             <Cta cta={data.cta} contact={contact} theme={theme} preview={preview} />
@@ -99,7 +110,7 @@ function HeroSplit({
 }
 
 /** 居中布局：文案居中，展示图在下居中。 */
-function HeroCentered({ data, contact, theme, logo, preview }: { data: HeroSection; contact: PageContact; theme: RendererTheme; logo?: string; preview?: PreviewMode }) {
+function HeroCentered({ data, contact, theme, logo, preview, embedded }: { data: HeroSection; contact: PageContact; theme: RendererTheme; logo?: string; preview?: PreviewMode; embedded?: boolean }) {
   return (
     <section className="relative overflow-hidden bg-gradient-to-b from-slate-50 to-white">
       <div className="relative mx-auto max-w-3xl px-5 py-20 text-center sm:px-6">
@@ -108,9 +119,9 @@ function HeroCentered({ data, contact, theme, logo, preview }: { data: HeroSecti
           <img src={logo} alt="" className="mx-auto mb-5 h-10 w-auto" />
         ) : null}
         {data.badge && <Badge badge={data.badge} theme={theme} />}
-        <h1 className="mt-5 text-4xl font-extrabold leading-[1.1] tracking-tight text-slate-900 sm:text-5xl">
+        <HeroHeading embedded={embedded} className="mt-5 text-4xl font-extrabold leading-[1.1] tracking-tight text-slate-900 sm:text-5xl">
           {data.title}
-        </h1>
+        </HeroHeading>
         {data.subtitle && <p className="mx-auto mt-4 max-w-xl text-base text-slate-600 sm:text-lg">{data.subtitle}</p>}
         <div className="mt-7 flex flex-wrap justify-center gap-3">
           <Cta cta={data.cta} contact={contact} theme={theme} preview={preview} />

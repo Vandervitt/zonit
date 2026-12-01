@@ -204,6 +204,7 @@ export interface PublishedRoute {
   slug: string;
   updated_at: string;
   noindex: boolean;
+  is_platform_subdomain?: boolean;
 }
 
 /**
@@ -216,6 +217,7 @@ export async function listPublishedRoutes(domain: string): Promise<PublishedRout
     `SELECT r.path,
             lp.slug,
             lp.updated_at,
+            d.is_platform_subdomain,
             COALESCE((COALESCE(lp.published_data, lp.data) -> 'seo' ->> 'noindex') = 'true', false) AS noindex
        FROM domain_routes r
        JOIN domains d        ON d.id = r.domain_id

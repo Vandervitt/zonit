@@ -2,7 +2,7 @@ import { unstable_cache, revalidateTag } from "next/cache";
 import { getPublishedBySlug } from "./store";
 import type { LandingPageRow } from "./store";
 import { getUserPlan } from "@/lib/plans-db";
-import { resolveTenantRoute } from "@/lib/domains-db";
+import { listPublishedRoutes, resolveTenantRoute, type PublishedRoute } from "@/lib/domains-db";
 import type { PlanId } from "@/lib/plans";
 
 /**
@@ -117,6 +117,14 @@ const ROUTES_TAG = "tenant-routes";
  */
 export function resolveTenantRouteCached(domain: string, path: string): Promise<string | null> {
   return unstable_cache(() => resolveTenantRoute(domain, path), ["tenant-route", domain, path], {
+    tags: [ALL_TAG, ROUTES_TAG],
+    revalidate: 300,
+  })();
+}
+
+/** 某域名下全部已发布路径（供租户 robots / sitemap，避免扫描器请求直击数据库）。 */
+export function listPublishedRoutesCached(domain: string): Promise<PublishedRoute[]> {
+  return unstable_cache(() => listPublishedRoutes(domain), ["tenant-published-routes", domain], {
     tags: [ALL_TAG, ROUTES_TAG],
     revalidate: 300,
   })();

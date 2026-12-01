@@ -3,7 +3,8 @@ import Link from "next/link";
 import { fonts } from "@/lib/fonts";
 import { SiteNav, SiteFooter } from "@/components/marketing/chrome";
 import { Routes, guideDetailPath } from "@/lib/constants";
-import { marketingMetadata } from "@/lib/seo/site";
+import { marketingMetadata, webApplicationToolJsonLd } from "@/lib/seo/site";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { localePath } from "@/lib/i18n/routes";
 import { PageCheckForm } from "./PageCheckForm";
@@ -38,6 +39,7 @@ export function PageCheckView({ locale }: { locale: Locale }) {
 
   return (
     <div className={`min-h-screen bg-background ${fonts.body}`}>
+      <JsonLd data={webApplicationToolJsonLd(locale)} />
       <SiteNav fonts={fonts} locale={locale} />
       <main className="mx-auto max-w-3xl px-6 pb-24 pt-32">
         <span className={`text-xs uppercase tracking-[0.22em] text-aqua-600 ${fonts.mono}`}>

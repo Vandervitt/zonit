@@ -391,6 +391,8 @@ export const editor = {
       titleHint: "The title shown in search results and the browser tab",
       description: "Page description (blank uses the hero subheadline; aim for ≤160 characters)",
       descriptionHint: "The search snippet and social sharing description",
+      lang: "Page language",
+      langDefault: "Default (English)",
       noindex: "Block search engines from indexing this page (noindex)",
     ogImage: "Social sharing image (blank uses the hero image)",
     },

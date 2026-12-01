@@ -8,7 +8,23 @@ import { SITE_NAME } from "@/lib/seo/site";
 export const contentType = "image/png";
 export const size = { width: 1200, height: 630 };
 
-export function GET() {
+const DEFAULT_SUBTITLE = "High-converting landing pages, published on your own domain.";
+// 仅放行可安全渲染的拉丁字符与常见标点，避免 CJK 等缺字字符在 @vercel/og 渲染成豆腐块。
+const SAFE_LATIN = /^[\x20-\x7E\u00A0-\u024F\u2010-\u2027]+$/;
+
+function sanitizeText(raw: string | null, maxLen: number): string | null {
+  const trimmed = raw?.trim();
+  if (!trimmed || !SAFE_LATIN.test(trimmed)) return null;
+  return trimmed.length > maxLen ? `${trimmed.slice(0, maxLen - 1)}…` : trimmed;
+}
+
+export function GET(req: Request) {
+  const { searchParams } = new URL(req.url);
+  const customTitle = sanitizeText(searchParams.get("title"), 80);
+  const customSubtitle = sanitizeText(searchParams.get("subtitle"), 140);
+  const heading = customTitle ?? SITE_NAME;
+  const sub = customTitle ? customSubtitle ?? `${SITE_NAME} · Lead-Gen Landing Pages` : customSubtitle ?? DEFAULT_SUBTITLE;
+
   return new ImageResponse(
     (
       <div
@@ -49,29 +65,30 @@ export function GET() {
               letterSpacing: "3px",
             }}
           >
-            OVERSEAS LEAD-GEN LANDING PAGES
+            LEAD-GEN LANDING PAGES
           </div>
         </div>
         <div
           style={{
-            fontSize: "134px",
+            fontSize: customTitle ? "64px" : "134px",
             fontWeight: 800,
             color: "#ffffff",
-            lineHeight: 1,
+            lineHeight: customTitle ? 1.15 : 1,
+            maxWidth: "1000px",
           }}
         >
-          {SITE_NAME}
+          {heading}
         </div>
         <div
           style={{
-            fontSize: "44px",
+            fontSize: customTitle ? "32px" : "44px",
             color: "#cbd5e1",
             marginTop: "34px",
             maxWidth: "920px",
             lineHeight: 1.3,
           }}
         >
-          High-converting landing pages, published on your own domain.
+          {sub}
         </div>
         <div
           style={{
@@ -85,6 +102,11 @@ export function GET() {
         />
       </div>
     ),
-    size,
+    {
+      ...size,
+      headers: {
+        "cache-control": "public, max-age=86400, s-maxage=604800",
+      },
+    },
   );
 }

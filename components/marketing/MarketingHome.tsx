@@ -16,7 +16,7 @@ import {
   Globe,
   Inbox,
 } from "lucide-react";
-import { Routes } from "@/lib/constants";
+import { Routes, templateIndustryPath } from "@/lib/constants";
 import { PlanComparison } from "@/components/billing/PlanComparison";
 import { ctaPrimary, ctaGhost, gradientText, glassCard, pill, glowAura } from "@/lib/theme";
 import { Backdrop, SiteNav, SiteFooter, SectionHead, PricingLink, type Fonts } from "./chrome";
@@ -302,7 +302,7 @@ function Industries({
             transition={{ duration: 0.4, delay: Math.min(i, 6) * 0.05, ease: "easeOut" }}
           >
             <Link
-              href={`${localePath(locale, Routes.Templates)}#${category}`}
+              href={localePath(locale, templateIndustryPath(category))}
               className="group flex items-center gap-2 rounded-full border border-border bg-white px-4 py-2 text-sm text-foreground/80 shadow-sm transition-all hover:-translate-y-0.5 hover:border-aqua-300 hover:text-aqua-700"
             >
               {labels[category] ?? category}

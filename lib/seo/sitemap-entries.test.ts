@@ -36,11 +36,16 @@ describe("marketingEntries", () => {
     }
   });
 
-  it("双语条目都带 en / zh-Hans 两个 alternates", () => {
+  it("双语条目都带 en / zh-Hans / x-default alternates", () => {
     const entries = marketingEntries(BASE, NOW);
-    const expected = { en: `${BASE}/`, "zh-Hans": `${BASE}/zh` };
+    const expected = { "x-default": `${BASE}/`, en: `${BASE}/`, "zh-Hans": `${BASE}/zh` };
     expect(entries.find((e) => e.url === `${BASE}/`)?.alternates?.languages).toEqual(expected);
     expect(entries.find((e) => e.url === `${BASE}/zh`)?.alternates?.languages).toEqual(expected);
+  });
+
+  it("不传 now 时不输出动态 lastModified", () => {
+    const entries = marketingEntries(BASE);
+    expect(entries.every((e) => e.lastModified === undefined)).toBe(true);
   });
 
   it("全部营销页均已国际化——PENDING_ROUTES 已清空", () => {
@@ -60,6 +65,7 @@ describe("marketingEntries", () => {
       expect(urls).toContain(`${BASE}${route}`);
       expect(urls).toContain(`${BASE}/zh${route}`);
       expect(entries.find((e) => e.url === `${BASE}${route}`)?.alternates?.languages).toEqual({
+        "x-default": `${BASE}${route}`,
         en: `${BASE}${route}`,
         "zh-Hans": `${BASE}/zh${route}`,
       });
@@ -95,6 +101,7 @@ describe("localizedDetailEntries", () => {
     ]);
     for (const e of entries) {
       expect(e.alternates?.languages).toEqual({
+        "x-default": `${BASE}/templates/skincare`,
         en: `${BASE}/templates/skincare`,
         "zh-Hans": `${BASE}/zh/templates/skincare`,
       });

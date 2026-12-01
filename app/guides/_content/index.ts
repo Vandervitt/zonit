@@ -81,3 +81,43 @@ export function guideFaqItems(article: GuideArticle): { q: string; a: string }[]
     s.blocks.flatMap((b) => (b.t === "faq" ? b.items : [])),
   );
 }
+
+/** 从候选中按当前元素索引之后循环偏移选取，避免全站所有文章都指向列表前两篇。 */
+function pickRotated(pool: GuideArticle[], current: GuideArticle, seen: Set<string>, out: GuideArticle[], limit: number) {
+  if (pool.length <= 1) return;
+  const idx = pool.findIndex((x) => x.slug === current.slug);
+  const start = idx === -1 ? 0 : idx + 1;
+  for (let offset = 0; offset < pool.length && out.length < limit; offset++) {
+    const candidate = pool[(start + offset) % pool.length];
+    if (candidate.slug === current.slug || seen.has(candidate.slug)) continue;
+    seen.add(candidate.slug);
+    out.push(candidate);
+  }
+}
+
+/**
+ * 同主题簇相关指南：优先同 ctaTarget（合规簇 / RFQ 簇），其次同为行业获客文，
+ * 均按当前文章位置循环偏移选取，确保内链权重均匀分布到全库文章。
+ */
+export function relatedGuides(
+  current: GuideArticle,
+  all: GuideArticle[],
+  limit = 3,
+): GuideArticle[] {
+  const out: GuideArticle[] = [];
+  const seen = new Set<string>([current.slug]);
+
+  if (current.ctaTarget) {
+    const sameCluster = all.filter((g) => g.ctaTarget === current.ctaTarget);
+    pickRotated(sameCluster, current, seen, out, limit);
+  } else if (current.industry) {
+    const industryGuides = all.filter((g) => Boolean(g.industry));
+    pickRotated(industryGuides, current, seen, out, limit);
+  }
+
+  if (out.length < limit) {
+    pickRotated(all, current, seen, out, limit);
+  }
+
+  return out;
+}

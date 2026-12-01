@@ -35,16 +35,20 @@ export function industryStaticParams() {
 export async function templateIndustryMetadata(category: string, locale: Locale): Promise<Metadata> {
   const seo = buildIndustrySeoContent(category, locale);
   if (!seo) return {};
+  const path = templateIndustryPath(category);
+  const indexable =
+    isIndexableIndustry(category) && !NOINDEX_PATHS.includes(localePath(locale, path));
   const base = marketingMetadata({
     locale,
     title: seo.metaTitle,
     description: seo.metaDescription,
-    path: templateIndustryPath(category),
+    path,
+    noindex: !indexable,
   });
   // 只有一套模板的行业，其行业页与那唯一一张详情页内容高度重合——放出去等于
   // 自造重复页。页面照常可访问、可内链（权重仍能流向详情页），但不请求收录。
   // 同理，谷歌已判定不收录的行业页（见 NOINDEX_PATHS，如 supplement）也一样处理。
-  if (isIndexableIndustry(category) && !NOINDEX_PATHS.includes(localePath(locale, templateIndustryPath(category)))) return base;
+  if (indexable) return base;
   return { ...base, robots: { index: false, follow: true } };
 }
 

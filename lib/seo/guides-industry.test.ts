@@ -4,7 +4,7 @@
 // 这套内链是簇 D 存在的理由：「行业文 → 行业页 → 模板页」。少一个方向，
 // 文章就只是一篇孤立的博客；两边都在，才构成漏斗。以下断言把它钉住。
 import { describe, it, expect } from "vitest";
-import { getGuides, getGuideForIndustry, GUIDE_SLUGS } from "@/app/guides/_content";
+import { getGuides, getGuideForIndustry, GUIDE_SLUGS, relatedGuides } from "@/app/guides/_content";
 import { industryCategories } from "@/lib/templates/industries";
 import { locales } from "@/lib/i18n/config";
 
@@ -127,5 +127,25 @@ describe("投放合规簇的 CTA 落点", () => {
         expect(r.url, `${g.slug} 的来源须为 https 官方地址`).toMatch(/^https:\/\//);
       }
     }
+  });
+});
+
+describe("relatedGuides 聚类内链", () => {
+  it("不返回自身，且合规簇文章优先互链同簇文章", () => {
+    const all = getGuides("en");
+    const ban = all.find((g) => g.slug === "ad-account-ban-landing-page-audit")!;
+    const rel = relatedGuides(ban, all, 2);
+    expect(rel).toHaveLength(2);
+    expect(rel.map((r) => r.slug)).not.toContain(ban.slug);
+    expect(rel.every((r) => r.ctaTarget === "anti-ban")).toBe(true);
+  });
+
+  it("循环偏移使入链分布覆盖半数以上指南，不再集中指向前两篇", () => {
+    const all = getGuides("en");
+    const linked = new Set<string>();
+    for (const g of all) {
+      for (const r of relatedGuides(g, all, 2)) linked.add(r.slug);
+    }
+    expect(linked.size).toBeGreaterThanOrEqual(Math.ceil(all.length / 2));
   });
 });

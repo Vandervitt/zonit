@@ -7,7 +7,7 @@ import { Routes, guideDetailPath, templateIndustryPath } from "@/lib/constants";
 import { industryLabel } from "@/lib/seo/industry-content";
 import { marketingMetadata, SITE_NAME, SITE_URL, absoluteUrl } from "@/lib/seo/site";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { getGuides, getGuide, guideFaqItems, GUIDE_SLUGS } from "@/app/guides/_content";
+import { getGuides, getGuide, guideFaqItems, GUIDE_SLUGS, relatedGuides } from "@/app/guides/_content";
 import { GuideArticleView } from "@/app/guides/_components/GuideArticleView";
 import type { GuideArticle } from "@/app/guides/_content/types";
 import { getDictionary } from "@/lib/i18n/dictionaries";
@@ -20,6 +20,12 @@ export function guideStaticParams() {
   return GUIDE_SLUGS.map((slug) => ({ slug }));
 }
 
+function guideOgImage(g: GuideArticle, locale: Locale): string {
+  return locale === "en"
+    ? absoluteUrl(`/og?title=${encodeURIComponent(g.title)}`)
+    : absoluteUrl("/og");
+}
+
 export async function guideDetailMetadata(slug: string, locale: Locale): Promise<Metadata> {
   const g = getGuide(locale, slug);
   if (!g) return {};
@@ -29,11 +35,13 @@ export async function guideDetailMetadata(slug: string, locale: Locale): Promise
     description: g.description,
     path: guideDetailPath(g.slug),
     ogTitle: g.title,
+    ogImage: guideOgImage(g, locale),
   });
 }
 
 const publisher = {
   "@type": "Organization",
+  "@id": `${SITE_URL}/#organization`,
   name: SITE_NAME,
   url: SITE_URL,
   logo: absoluteUrl("/brand-mark.svg"),
@@ -52,7 +60,7 @@ function articleJsonLd(g: GuideArticle, locale: Locale): Record<string, unknown>
     author: publisher,
     publisher,
     mainEntityOfPage: url,
-    image: absoluteUrl("/og"),
+    image: guideOgImage(g, locale),
   };
 }
 
@@ -95,9 +103,7 @@ export function GuideDetailView({ slug, locale }: { slug: string; locale: Locale
 
   const t = getDictionary(locale).guides.detail;
   const faqItems = guideFaqItems(g);
-  const related = getGuides(locale)
-    .filter((x) => x.slug !== g.slug)
-    .slice(0, 2);
+  const related = relatedGuides(g, getGuides(locale), 2);
 
   // 文末两枚 CTA 的落点。ctaTarget 显式覆盖优先于 industry，二者互斥（唯一例外 rfq，见 types.ts）
   // （由 lib/seo/guides-industry.test.ts 守护），所以查表不会撞车。

@@ -5,6 +5,7 @@ import { handleLocaleGeo, LOCALE_COOKIE } from "./locale-proxy";
 
 type ReqInit = {
   pathname?: string;
+  search?: string;
   method?: string;
   country?: string | null;
   cookie?: string | null;
@@ -15,6 +16,7 @@ type ReqInit = {
 
 function makeReq({
   pathname = "/",
+  search = "",
   method = "GET",
   country = "CN",
   cookie = null,
@@ -30,7 +32,7 @@ function makeReq({
     headers,
     method,
     nextUrl: { pathname },
-    url: `https://zapbridge.tech${pathname}`,
+    url: `https://zapbridge.tech${pathname}${search}`,
     cookies: { get: (name: string) => (cookie && name === LOCALE_COOKIE ? { value: cookie } : undefined) },
   } as unknown as Parameters<typeof handleLocaleGeo>[0];
 }
@@ -38,10 +40,10 @@ function makeReq({
 const location = (res: Response | null) => res?.headers.get("location");
 
 describe("handleLocaleGeo 首页 IP 语言分流", () => {
-  it("大陆 IP 访问首页 → 307 跳 /zh", () => {
-    const res = handleLocaleGeo(makeReq());
+  it("大陆 IP 访问首页 → 307 跳 /zh 并保留 UTM 等查询参数", () => {
+    const res = handleLocaleGeo(makeReq({ search: "?utm_source=xhs&utm_campaign=launch" }));
     expect(res?.status).toBe(307);
-    expect(location(res)).toBe("https://zapbridge.tech/zh");
+    expect(location(res)).toBe("https://zapbridge.tech/zh?utm_source=xhs&utm_campaign=launch");
   });
 
   it("非大陆 IP → 不跳转，留在英文首页", () => {
@@ -87,6 +89,11 @@ describe("handleLocaleGeo 首页 IP 语言分流", () => {
       "Mozilla/5.0 (compatible; Baiduspider/2.0; +http://www.baidu.com/search/spider.html)",
       "GPTBot/1.2",
       "Mozilla/5.0 (compatible; ClaudeBot/1.0; +claudebot@anthropic.com)",
+      "meta-externalagent/1.1 (+https://developers.facebook.com/docs/sharing/webmasters/crawler)",
+      "Perplexity-User/1.0",
+      "cohere-ai",
+      "GoogleOther",
+      "Mozilla/5.0 (compatible; Google-InspectionTool/1.0;)",
     ];
 
     it("主流搜索与 AI 爬虫从大陆 IP 抓取时不跳转", () => {

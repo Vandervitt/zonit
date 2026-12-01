@@ -18,15 +18,21 @@ vi.hoisted(() => {
 
 const mocks = vi.hoisted(() => ({
   host: "zapbridge.tech",
-  publishedRoutes: [] as { path: string; noindex: boolean; updated_at: string | null }[],
+  publishedRoutes: [] as { path: string; noindex: boolean; updated_at: string | null; is_platform_subdomain?: boolean }[],
 }));
 
 vi.mock("next/headers", () => ({
   headers: async () => new Headers({ host: mocks.host }),
 }));
 
+vi.mock("next/cache", () => ({
+  unstable_cache: (fn: (...a: unknown[]) => unknown) => fn,
+  revalidateTag: () => {},
+}));
+
 vi.mock("@/lib/domains-db", () => ({
   listPublishedRoutes: async () => mocks.publishedRoutes,
+  resolveTenantRoute: async () => null,
 }));
 
 import sitemap from "./sitemap";
@@ -72,6 +78,14 @@ describe("平台主域 sitemap 的 host", () => {
 
     expect(fromWww).toEqual(fromApex);
   });
+
+  it("静态营销/模板/行业条目不输出动态 new Date() lastModified，指南保留真实日期", async () => {
+    const entries = await sitemap();
+    const home = entries.find((e) => e.url === `${SITE_URL}/`);
+    const guide = entries.find((e) => e.url.includes("/guides/"));
+    expect(home?.lastModified).toBeUndefined();
+    expect(guide?.lastModified).toBeInstanceOf(Date);
+  });
 });
 
 describe("租户域 sitemap 的 host", () => {
@@ -95,5 +109,11 @@ describe("租户域 sitemap 的 host", () => {
     const urls = (await sitemap()).map((e) => e.url);
 
     expect(urls).toEqual(["https://acme-clinic.com/"]);
+  });
+
+  it("平台试用子域不出 sitemap", async () => {
+    mocks.host = "acme.zapbridge.site";
+    mocks.publishedRoutes = [{ path: "/", noindex: false, updated_at: null, is_platform_subdomain: true }];
+    expect(await sitemap()).toEqual([]);
   });
 });

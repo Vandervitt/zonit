@@ -8,7 +8,7 @@ import type { LandingPageDraft, LandingSection } from "@/types/schema.draft";
 type FaqSectionEntry = Extract<LandingSection, { type: "faq" }>;
 
 /** FAQPage：从 faq 区块映射；无区块或无有效问答则返回 null。 */
-export function landingFaqJsonLd(data: LandingPageDraft): Record<string, unknown> | null {
+export function landingFaqJsonLd(data: LandingPageDraft, lang?: string): Record<string, unknown> | null {
   const faq = data.sections.find((s): s is FaqSectionEntry => s.type === "faq");
   if (!faq) return null;
   const items = faq.data.items.filter((it) => it.question?.trim() && it.answer?.trim());
@@ -16,6 +16,7 @@ export function landingFaqJsonLd(data: LandingPageDraft): Record<string, unknown
   return {
     "@context": "https://schema.org",
     "@type": "FAQPage",
+    ...(lang ? { inLanguage: lang } : {}),
     mainEntity: items.map((it) => ({
       "@type": "Question",
       name: it.question,

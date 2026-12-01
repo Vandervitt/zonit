@@ -10,3 +10,6 @@
  * 屏蔽是安全的：`_rsc` 只服务客户端导航预取，爬虫抓 HTML 从不需要它。
  */
 export const RSC_PREFETCH_DISALLOW = "/*?_rsc=";
+
+/** 同时覆盖 `_rsc` 作为首参数（`?_rsc=`）和后续参数（`&_rsc=`）的情况。 */
+export const RSC_PREFETCH_DISALLOW_RULES = ["/*?_rsc=", "/*&_rsc="] as const;
