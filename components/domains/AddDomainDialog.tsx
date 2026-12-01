@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Modal, Form, Input, Button, Typography, App, Alert } from "antd";
 import { CopyOutlined, CheckOutlined } from "@ant-design/icons";
 import { ApiRoutes } from "@/lib/constants";
@@ -10,6 +10,7 @@ import { jsonRequest, ApiError } from "@/lib/api/fetcher";
 import { useMutation } from "@/lib/api/use-mutation";
 import { useAdminT } from "@/lib/i18n/admin/context";
 import type { AdminDictionary } from "@/lib/i18n/admin";
+import { trackActivationEvent } from "@/lib/activation-events-client";
 
 interface Props {
   open: boolean;
@@ -32,6 +33,12 @@ export function AddDomainDialog({ open, onOpenChange, onAdded }: Props) {
   const [records, setRecords] = useState<DnsRecord[] | null>(null);
   const [mainlandNs, setMainlandNs] = useState<string | null>(null);
   const [copiedValue, setCopiedValue] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (open) {
+      trackActivationEvent("domain_add_started");
+    }
+  }, [open]);
 
   const addMutation = useMutation(
     (payload: { domain: string }) =>

@@ -5,6 +5,7 @@ import { getUsdToCnyRate } from '@/lib/pricing/fx-server';
 import { fillCounts } from '@/lib/templates/stats';
 import { Routes } from '@/lib/constants';
 import { getEmailDictionary } from '@/lib/i18n/emails';
+import type { NudgeVariant } from '@/lib/activation/nudge-emails';
 
 const resend = process.env.RESEND_API_KEY 
   ? new Resend(process.env.RESEND_API_KEY) 
@@ -613,6 +614,43 @@ export async function sendAdminDirectEmail({
     return { success: true, data };
   } catch (error) {
     console.error("Failed to send admin direct email:", error);
+    return { error };
+  }
+}
+
+/**
+ * 激活挽回邮件（如：建页 24h 未发布）。
+ * 与超管一对一邮件同口径：纯文本、无链接追踪、创始人 Witt 署名、replyTo 直达创始人邮箱。
+ */
+export async function sendActivationNudgeEmail({
+  to,
+  name,
+  variant,
+  locale,
+  replyTo,
+}: {
+  to: string;
+  name?: string | null;
+  variant: NudgeVariant;
+  locale?: string | null;
+  replyTo: string | null;
+}) {
+  if (!resend) { console.error("RESEND_API_KEY is not configured"); return { error: "not_configured" }; }
+  const t = getEmailDictionary(locale).activationNudge;
+  const tpl = t.variants[variant];
+  const text = `${t.greeting(name)}\n\n${tpl.body}\n\n${t.signature}`;
+  try {
+    const { data, error } = await resend.emails.send({
+      from: FROM_EMAIL,
+      to: [to],
+      subject: tpl.subject,
+      text,
+      ...(replyTo ? { replyTo } : {}),
+    });
+    if (error) { console.error("Failed to send activation nudge email:", error); return { error }; }
+    return { success: true, data };
+  } catch (error) {
+    console.error("Failed to send activation nudge email:", error);
     return { error };
   }
 }

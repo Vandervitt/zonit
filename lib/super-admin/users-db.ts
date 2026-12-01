@@ -84,17 +84,29 @@ export interface AdminUserDetail {
   billing_provider: string | null;
   billing_customer_id: string | null;
   leads_count: number;
+  media_count: number;
   last_seen_at: string | null;
   milestones: { event: string; created_at: string }[];
   ai_jobs: { status: string; reason: string | null; created_at: string }[];
+  activation_events: { event: string; page_id: string | null; detail: string | null; created_at: string }[];
+  nudge_emails: { stage: string; variant: string; sent_at: string }[];
   trial_emails: { stage: string; sent_at: string }[];
   feedback: { source: string; message: string; created_at: string }[];
   notes: AdminUserNote[];
   audit: { action: string; detail: { before: unknown; after: unknown }; actor_email: string | null; created_at: string }[];
-  pages: { id: string; name: string; status: string; slug: string | null; bound_domain: string | null }[];
+  domains: { id: string; domain: string; verified: boolean; enabled: boolean; is_platform_subdomain: boolean; created_at: string }[];
+  pages: {
+    id: string;
+    name: string;
+    status: string;
+    slug: string | null;
+    bound_domain: string | null;
+    created_at: string;
+    updated_at: string;
+  }[];
 }
 
-/** 用户详情：基础信息 + 名下落地页（含绑定域名）+ 线索总数。不存在返回 null。 */
+/** 用户详情：基础信息 + 名下落地页（含绑定域名）+ 域名 + 素材数 + 时间线事件。不存在返回 null。 */
 export async function getUserAdminDetail(userId: string): Promise<AdminUserDetail | null> {
   const userRes = await pool.query(
     `SELECT id, name, email, plan, comp_plan, comp_plan_expires_at, role, disabled_at, invited_at, created_at, last_seen_at, billing_provider, billing_customer_id
@@ -103,7 +115,7 @@ export async function getUserAdminDetail(userId: string): Promise<AdminUserDetai
   );
   if (userRes.rows.length === 0) return null;
   const pagesRes = await pool.query(
-    `SELECT lp.id, lp.name, lp.status, lp.slug, d.domain AS bound_domain
+    `SELECT lp.id, lp.name, lp.status, lp.slug, lp.created_at, lp.updated_at, d.domain AS bound_domain
        FROM landing_pages lp
        LEFT JOIN LATERAL (
          SELECT dom.domain
@@ -122,17 +134,38 @@ export async function getUserAdminDetail(userId: string): Promise<AdminUserDetai
     [userId],
   );
   // 运营时间线：昨天排查「两位用户卡在哪」要手写的那几条 SQL，在这里一次取齐。
-  const [milestonesRes, aiJobsRes, trialRes, feedbackRes, notes, auditRes] = await Promise.all([
+  const [
+    milestonesRes,
+    aiJobsRes,
+    activationRes,
+    nudgeRes,
+    trialRes,
+    feedbackRes,
+    domainsRes,
+    mediaRes,
+    notes,
+    auditRes,
+  ] = await Promise.all([
     pool.query(`SELECT event, created_at FROM platform_milestones WHERE user_id = $1 ORDER BY created_at`, [userId]),
     pool.query(
       `SELECT status, reason, created_at FROM landing_page_ai_jobs WHERE user_id = $1 ORDER BY created_at DESC LIMIT 10`,
       [userId],
     ),
+    pool.query(
+      `SELECT event, page_id, detail, created_at FROM activation_events WHERE user_id = $1 ORDER BY created_at DESC LIMIT 30`,
+      [userId],
+    ),
+    pool.query(`SELECT stage, variant, sent_at FROM activation_nudge_emails WHERE user_id = $1 ORDER BY sent_at`, [userId]),
     pool.query(`SELECT stage, sent_at FROM trial_emails WHERE user_id = $1 ORDER BY sent_at`, [userId]),
     pool.query(
       `SELECT source, message, created_at FROM feedback WHERE user_id = $1 ORDER BY created_at DESC LIMIT 5`,
       [userId],
     ),
+    pool.query(
+      `SELECT id, domain, verified, enabled, is_platform_subdomain, created_at FROM domains WHERE user_id = $1 ORDER BY created_at DESC`,
+      [userId],
+    ),
+    pool.query(`SELECT COUNT(*)::int AS count FROM media WHERE user_id = $1`, [userId]),
     listUserNotes(userId),
     pool.query(
       `SELECT l.action, l.detail, a.email AS actor_email, l.created_at
@@ -144,9 +177,13 @@ export async function getUserAdminDetail(userId: string): Promise<AdminUserDetai
   return {
     ...userRes.rows[0],
     leads_count: leadsRes.rows[0].count,
+    media_count: mediaRes.rows[0].count,
     pages: pagesRes.rows,
+    domains: domainsRes.rows,
     milestones: milestonesRes.rows,
     ai_jobs: aiJobsRes.rows,
+    activation_events: activationRes.rows,
+    nudge_emails: nudgeRes.rows,
     trial_emails: trialRes.rows,
     feedback: feedbackRes.rows,
     notes,

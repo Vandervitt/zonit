@@ -30,6 +30,7 @@ const STAGE_META: Record<ActivationStage, { label: string; color: string }> = {
 const VIEW_LABEL: Record<OpsView, string> = {
   all: "全部",
   stuck_no_page: "注册 3 天未建页",
+  created_not_published: "建页 24h 未发布",
   published_no_lead: "发布 7 天无线索",
   trial_ending: "赠送 3 天内到期",
   dormant: "14 天未活跃",
@@ -49,7 +50,7 @@ export interface UserRow {
   compPlanExpiresAt: string | null; compExpired: boolean;
   effective: PlanId;
   role: string; disabled: boolean; pageCount: number;
-  createdAt: string; lastSeenAt: string | null;
+  createdAt: string; pageCreatedAt: string | null; lastSeenAt: string | null;
   milestones: OpsFacts["milestones"]; publishedAt: string | null; lastLeadAt: string | null;
   paid: boolean;
   latestNote: { body: string; at: string } | null;
@@ -77,7 +78,7 @@ async function patchUser(id: string, body: Record<string, unknown>): Promise<boo
 
 function toFacts(r: UserRow): OpsFacts {
   return {
-    createdAt: r.createdAt, lastSeenAt: r.lastSeenAt, milestones: r.milestones,
+    createdAt: r.createdAt, pageCreatedAt: r.pageCreatedAt, lastSeenAt: r.lastSeenAt, milestones: r.milestones,
     publishedAt: r.publishedAt, lastLeadAt: r.lastLeadAt,
     compExpiresAt: r.compExpired ? null : r.compPlanExpiresAt,
     paid: r.paid, disabled: r.disabled, internal: r.internal,

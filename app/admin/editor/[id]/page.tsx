@@ -6,6 +6,7 @@ import { resolveAdminLocale } from "@/lib/i18n/admin";
 import { Editor } from "@/landing-editor/Editor";
 import { getLandingPage } from "@/lib/landing-pages/store";
 import { getUserPlan } from "@/lib/plans-db";
+import { recordActivationEvent } from "@/lib/activation-events";
 
 export default async function EditorByIdPage({
   params,
@@ -20,6 +21,12 @@ export default async function EditorByIdPage({
   const { id } = await params;
   const page = await getLandingPage(id, session.user.id);
   if (!page) notFound();
+
+  void recordActivationEvent({
+    userId: session.user.id,
+    event: "editor_opened",
+    pageId: page.id,
+  });
 
   const plan = await getUserPlan(session.user.id);
   const { ai } = await searchParams;

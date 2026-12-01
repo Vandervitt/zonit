@@ -14,13 +14,14 @@ async function getUsers() {
     SELECT u.id, u.name, u.email, u.plan, u.comp_plan, u.comp_plan_expires_at, u.role, u.disabled_at,
            u.is_internal, u.created_at, u.last_seen_at, ${PAID_USER} AS paid,
            COALESCE(pc.n, 0)::int AS page_count,
-           COALESCE(ms.events, '{}') AS milestones, ms.published_at,
+           COALESCE(ms.events, '{}') AS milestones, ms.page_created_at, ms.published_at,
            ll.last_lead_at,
            nt.body AS note_body, nt.created_at AS note_at
       FROM users u
       LEFT JOIN (SELECT user_id, COUNT(*) AS n FROM landing_pages GROUP BY user_id) pc ON pc.user_id = u.id
       LEFT JOIN (
         SELECT user_id, array_agg(event) AS events,
+               MIN(created_at) FILTER (WHERE event = 'page_created') AS page_created_at,
                MIN(created_at) FILTER (WHERE event = 'page_published') AS published_at
           FROM platform_milestones GROUP BY user_id
       ) ms ON ms.user_id = u.id
@@ -66,6 +67,7 @@ export default async function AdminUsersPage({
       lastSeenAt: iso(u.last_seen_at),
       milestones: (u.milestones as string[]).filter((e): e is MilestoneEvent =>
         (MILESTONE_EVENTS as readonly string[]).includes(e)),
+      pageCreatedAt: iso(u.page_created_at),
       publishedAt: iso(u.published_at),
       lastLeadAt: iso(u.last_lead_at),
       paid: Boolean(u.paid),

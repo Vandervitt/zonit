@@ -37,6 +37,14 @@ describe("Resend 以返回值报告的失败必须被识别", () => {
     expect("success" in r && r.success).toBeFalsy();
   });
 
+  it("激活挽回邮件：拒发时返回 error", async () => {
+    send.mockResolvedValueOnce(rejected);
+    const r = await email.sendActivationNudgeEmail({
+      to: "u@example.com", name: "Alex", variant: "no_domain", locale: "en", replyTo: null,
+    });
+    expect("success" in r && r.success).toBeFalsy();
+  });
+
   it("发送成功时仍返回 success", async () => {
     send.mockResolvedValueOnce({ data: { id: "e1" }, error: null });
     const r = await email.sendLeadNotificationEmail({
