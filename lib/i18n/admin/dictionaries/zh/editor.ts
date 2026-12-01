@@ -364,6 +364,8 @@ export const editor = {
       titleHint: "搜索结果 / 浏览器标签显示的标题",
       description: "页面描述（留空用首屏副标题，建议 ≤160 字）",
       descriptionHint: "搜索结果摘要 / 社交分享描述",
+      lang: "页面语言",
+      langDefault: "默认（English）",
       noindex: "禁止搜索引擎收录此页（noindex）",
     ogImage: "社交分享图（留空用首屏图）",
     },

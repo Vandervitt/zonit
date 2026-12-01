@@ -9,6 +9,8 @@ export const common = {
   },
   footer: {
     templates: "模板库",
+    whatsappLanding: "WhatsApp 落地页",
+    rfqLanding: "外贸询盘落地页",
     pageCheck: "落地页自检",
     antiBan: "反同质化",
     pricing: "套餐定价",

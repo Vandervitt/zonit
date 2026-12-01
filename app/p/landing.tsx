@@ -8,6 +8,7 @@ import type { LandingPageRow } from "@/lib/landing-pages/store";
 import { TrackingProvider } from "@/landing-renderer/tracking/TrackingProvider";
 import { Watermark } from "@/landing-renderer/Watermark";
 import { resolveTenantHostname } from "@/lib/host";
+import { isCurrentPlatformSubdomain } from "@/lib/domains/subdomain";
 import { resolvePageMeta } from "@/lib/seo/resolve";
 import { hasWatermark, hasAntiBan } from "@/lib/plans";
 import { gateTrackingByPlan } from "@/lib/tracking/gate";
@@ -17,18 +18,38 @@ import { deriveVariant, IDENTITY_VARIANT } from "@/landing-renderer/variant";
 import { resolveCompanyInfo } from "@/lib/company-profiles/resolve";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { landingFaqJsonLd, landingOrganizationJsonLd } from "@/lib/seo/landing-jsonld";
+import { SyncHtmlLang } from "@/components/marketing/SyncHtmlLang";
+
+const OG_LOCALE_BY_LANG: Record<string, string> = {
+  en: "en_US",
+  es: "es_ES",
+  pt: "pt_BR",
+  fr: "fr_FR",
+  de: "de_DE",
+  it: "it_IT",
+  ar: "ar_AR",
+  ja: "ja_JP",
+  ko: "ko_KR",
+  "zh-Hans": "zh_CN",
+  "zh-Hant": "zh_TW",
+  th: "th_TH",
+  vi: "vi_VN",
+  id: "id_ID",
+  ms: "ms_MY",
+};
 
 export async function landingMetadata(page: LandingPageRow, landingPath: string): Promise<Metadata> {
   const plan = await getUserPlanCached(page.user_id);
   const variant = hasAntiBan(plan) ? deriveVariant(page.data.variantSeed ?? page.id) : IDENTITY_VARIANT;
 
   const { footer } = page.data;
-  const { title, description, ogImage, noindex } = resolvePageMeta(page.data);
+  const { title, description, ogImage, noindex, lang } = resolvePageMeta(page.data);
 
   // canonical 必须是访客看到的真实地址：改写后 pathname 已变成 /p，
   // 故用落地页所在路径（多路径发布后可能是 /invisalign 而非根）。
   const host = resolveTenantHostname(await headers());
   const canonical = `https://${host}${landingPath}`;
+  const effectiveNoindex = noindex || isCurrentPlatformSubdomain(host);
 
   return {
     title,
@@ -36,11 +57,12 @@ export async function landingMetadata(page: LandingPageRow, landingPath: string)
     generator: variant.metaToken || undefined,
     alternates: { canonical },
     icons: page.data.branding?.favicon ? { icon: page.data.branding.favicon } : undefined,
-    robots: noindex ? { index: false, follow: false } : undefined,
+    robots: effectiveNoindex ? { index: false, follow: false } : undefined,
     openGraph: {
       type: "website",
       url: canonical,
       siteName: footer.brandName,
+      locale: OG_LOCALE_BY_LANG[lang],
       title,
       description,
       images: ogImage ? [{ url: ogImage }] : undefined,
@@ -61,7 +83,8 @@ export async function renderLandingPage(page: LandingPageRow, landingPath: strin
   const variant = hasAntiBan(plan) ? deriveVariant(page.data.variantSeed ?? page.id) : IDENTITY_VARIANT;
 
   // CMP 欧盟门控：按 Vercel 边缘 geo 头判定访客地区，欧盟/EEA 访客的第一方埋点随同意门控。
-  const visitorCountry = (await headers()).get("x-vercel-ip-country");
+  const h = await headers();
+  const visitorCountry = h.get("x-vercel-ip-country");
   const euVisitor = isEeaCountry(visitorCountry);
 
   // 留资表单的默认国码同样按访客 IP 预选：访客手填的号码普遍省略国码，
@@ -69,11 +92,13 @@ export async function renderLandingPage(page: LandingPageRow, landingPath: strin
   // 全量国码表只在服务端 bundle，客户端由 LeadForm 按需 import()。
   const defaultDial = dialCodeFor(visitorCountry);
 
-  // 结构化数据（SEO 富媒体 + GEO）：注入租户品牌/域名实体，noindex 页不输出。
-  const noindex = page.data.seo?.noindex === true;
-  const pageUrl = `https://${resolveTenantHostname(await headers())}${landingPath}`;
-  const faqJsonLd = noindex ? null : landingFaqJsonLd(page.data);
-  const orgJsonLd = noindex ? null : landingOrganizationJsonLd(page.data, pageUrl);
+  // 结构化数据（SEO 富媒体 + GEO）：注入租户品牌/域名实体，noindex 或试用子域不输出。
+  const host = resolveTenantHostname(h);
+  const { noindex, lang, dir } = resolvePageMeta(page.data);
+  const effectiveNoindex = noindex || isCurrentPlatformSubdomain(host);
+  const pageUrl = `https://${host}${landingPath}`;
+  const faqJsonLd = effectiveNoindex ? null : landingFaqJsonLd(page.data, lang);
+  const orgJsonLd = effectiveNoindex ? null : landingOrganizationJsonLd(page.data, pageUrl);
 
   // 政策子页挂在落地页所在路径下（/privacy、/invisalign/privacy）；页脚与表单据此出链。
   const policyBase = landingPath;
@@ -82,7 +107,8 @@ export async function renderLandingPage(page: LandingPageRow, landingPath: strin
   const companyInfo = await resolveCompanyInfo(page.data.footer.companyProfileId, page.user_id);
 
   return (
-    <>
+    <div lang={lang} dir={dir}>
+      {lang !== "en" && <SyncHtmlLang lang={lang} dir={dir} />}
       {faqJsonLd && <JsonLd data={faqJsonLd} />}
       {orgJsonLd && <JsonLd data={orgJsonLd} />}
       <TrackingProvider tracking={tracking} pageId={page.id} euVisitor={euVisitor}>
@@ -96,6 +122,6 @@ export async function renderLandingPage(page: LandingPageRow, landingPath: strin
         />
         {hasWatermark(plan) && <Watermark />}
       </TrackingProvider>
-    </>
+    </div>
   );
 }

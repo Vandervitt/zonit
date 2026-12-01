@@ -9,6 +9,8 @@ export const common = {
   },
   footer: {
     templates: "Templates",
+    whatsappLanding: "WhatsApp landing pages",
+    rfqLanding: "B2B RFQ landing pages",
     pageCheck: "Landing page checker",
     antiBan: "Anti-duplication",
     pricing: "Pricing",

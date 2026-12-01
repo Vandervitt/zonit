@@ -1,6 +1,6 @@
 // Vercel Web Analytics 过滤契约：后台与预览是运营者自己的访问，不计入营销站访客。
 import { describe, it, expect } from "vitest";
-import { isOperatorPath, webAnalyticsBeforeSend } from "./web-analytics-filter";
+import { isOperatorPath, isPlatformHostname, webAnalyticsBeforeSend } from "./web-analytics-filter";
 
 describe("isOperatorPath", () => {
   it.each(["/admin", "/admin/landing-pages", "/super-admin", "/super-admin/users", "/preview/abc"])(
@@ -28,8 +28,23 @@ describe("webAnalyticsBeforeSend", () => {
     expect(webAnalyticsBeforeSend(event)).toBe(event);
   });
 
+  it("租户自定义域名上的 pageview 被丢弃，不混入平台分析", () => {
+    expect(webAnalyticsBeforeSend({ type: "pageview", url: "https://acme-clinic.com/invisalign" })).toBeNull();
+  });
+
   it("URL 无法解析时保留事件，不静默丢数据", () => {
     const event = { type: "pageview" as const, url: "not a url" };
     expect(webAnalyticsBeforeSend(event)).toBe(event);
+  });
+});
+
+describe("isPlatformHostname", () => {
+  it("平台主域、www、本地与 vercel.app 为真，租户域名为假", () => {
+    expect(isPlatformHostname("urgizat.com")).toBe(true);
+    expect(isPlatformHostname("www.urgizat.com")).toBe(true);
+    expect(isPlatformHostname("localhost")).toBe(true);
+    expect(isPlatformHostname("preview-123.vercel.app")).toBe(true);
+    expect(isPlatformHostname("acme-clinic.com")).toBe(false);
+    expect(isPlatformHostname("acme.zapbridge.site")).toBe(false);
   });
 });

@@ -19,6 +19,9 @@ const ZH_COUNTRIES = new Set(["CN"]);
 // （它至多拿到一次中文首页），也不能误判真实用户为爬虫而丢掉分流。
 const CRAWLER_UA = [
   "googlebot",
+  "googleother",
+  "google-inspectiontool",
+  "google-extended",
   "bingbot",
   "baiduspider",
   "yandexbot",
@@ -33,6 +36,9 @@ const CRAWLER_UA = [
   "claude-web",
   "anthropic-ai",
   "perplexitybot",
+  "perplexity-user",
+  "cohere-ai",
+  "meta-externalagent",
   "ccbot",
   "facebookexternalhit",
   "twitterbot",
@@ -86,7 +92,9 @@ export function handleLocaleGeo(req: NextRequest): NextResponse | null {
   const wantsZh = preferred === "zh" || (country !== null && ZH_COUNTRIES.has(country));
   if (!wantsZh) return null;
 
-  const res = NextResponse.redirect(new URL(ZH_PREFIX, req.url), 307);
+  const target = new URL(req.url);
+  target.pathname = ZH_PREFIX;
+  const res = NextResponse.redirect(target, 307);
   // 同一 URL 的响应随 IP / cookie 而变，一旦被 CDN 或浏览器缓存，
   // 中文跳转就会被发给全球访客。
   res.headers.set("cache-control", "no-store");

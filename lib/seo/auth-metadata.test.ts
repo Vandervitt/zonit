@@ -18,12 +18,9 @@ describe("auth 页 metadata", () => {
         expect(build("zh").alternates?.canonical).toBe(`${SITE_URL}/zh${path}`);
       });
 
-      it("两种语言互挂 hreflang，x-default 指向英文", () => {
+      it("noindex 页不输出 hreflang，与禁收录及 sitemap 排除口径一致", () => {
         for (const locale of ["en", "zh"] as const) {
-          const langs = build(locale).alternates?.languages as Record<string, string>;
-          expect(langs["en"]).toBe(`${SITE_URL}${path}`);
-          expect(langs["zh-Hans"]).toBe(`${SITE_URL}/zh${path}`);
-          expect(langs["x-default"]).toBe(`${SITE_URL}${path}`);
+          expect(build(locale).alternates?.languages).toBeUndefined();
         }
       });
 

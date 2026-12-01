@@ -26,19 +26,23 @@ export const fadeUp = {
  * 定价区锚点链接。
  * 本页已存在 #pricing 时拦截默认行为、平滑滚动过去——无论地址栏当前 hash 是否已是
  * #pricing（原生 <a> 在 hash 未变化时不会重复滚动，导致“第二次点击不跳转”）。
- * 若当前页没有该区块（如反同质化页），则不拦截，交由 Link 正常跳转到首页定价区。
+ * 若当前页没有该区块（如反同质化页 / 指南页），则直接跳转到独立 /pricing 页，
+ * 同时为 /pricing 建立真实站内内链，避免孤岛。
  */
 export function PricingLink({
   locale,
-  href = `${localePath(locale, Routes.Home)}#pricing`,
+  href,
+  active = false,
   className,
   children,
 }: {
   locale: Locale;
   href?: string;
+  active?: boolean;
   className?: string;
   children: React.ReactNode;
 }) {
+  const targetHref = href ?? localePath(locale, Routes.Pricing);
   const onClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     const el = document.getElementById("pricing");
     if (!el) return;
@@ -47,7 +51,12 @@ export function PricingLink({
     history.replaceState(null, "", "#pricing");
   };
   return (
-    <Link href={href} onClick={onClick} className={className}>
+    <Link
+      href={targetHref}
+      onClick={onClick}
+      aria-current={active ? "page" : undefined}
+      className={className}
+    >
       {children}
     </Link>
   );
@@ -159,8 +168,11 @@ export function SiteNav({ fonts, locale }: { fonts: Fonts; locale: Locale }) {
           </NavLink>
           {/* 反同质化不进一级导航：它对正规品牌客户是负面信号（像给站群批量用的），
               且只有 Agency 档才解锁。入口保留在首页功能区卡片与页脚。 */}
-          {/* 定价是首页锚点区（/pricing 独立页不带本导航），没有可点亮的"当前页"语义 */}
-          <PricingLink locale={locale} className={`${NAV_LINK_BASE} ${NAV_LINK_IDLE}`}>
+          <PricingLink
+            locale={locale}
+            active={isActiveNavRoute(pathname, Routes.Pricing)}
+            className={`${NAV_LINK_BASE} ${isActiveNavRoute(pathname, Routes.Pricing) ? NAV_LINK_ACTIVE : NAV_LINK_IDLE}`}
+          >
             {t.pricing}
           </PricingLink>
           <LocaleSwitcher locale={locale} className={`${NAV_LINK_BASE} ${NAV_LINK_IDLE}`} />
@@ -231,6 +243,12 @@ export function SiteFooter({ fonts, locale }: { fonts: Fonts; locale: Locale }) 
         <nav className="flex flex-wrap items-center justify-center gap-5">
           <Link href={localePath(locale, Routes.Templates)} className="transition-colors hover:text-aqua-700">
             {t.templates}
+          </Link>
+          <Link href={localePath(locale, Routes.WhatsAppLanding)} className="transition-colors hover:text-aqua-700">
+            {t.whatsappLanding}
+          </Link>
+          <Link href={localePath(locale, Routes.RfqLanding)} className="transition-colors hover:text-aqua-700">
+            {t.rfqLanding}
           </Link>
           {/* 自检器只进页脚，不进主导航：主导航是全站最贵的位置，
               「自检 / 体检」对不投放的访客是陌生动作，摆在顶部会把产品重新框成

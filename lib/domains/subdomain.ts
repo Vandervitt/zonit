@@ -141,3 +141,12 @@ export function isPlatformOwnedHost(hostname: string, roots: readonly string[]):
   const host = hostname.trim().toLowerCase();
   return roots.some((root) => host === root || isPlatformSubdomainHost(host, root));
 }
+
+/** 当前运行环境下，给定的 hostname 是否为平台分配的试用子域（不含 apex 本身）。 */
+export function isCurrentPlatformSubdomain(hostname: string): boolean {
+  const roots = platformSubdomainRoots(
+    process.env.PLATFORM_SUBDOMAIN_ROOT,
+    process.env.PLATFORM_SUBDOMAIN_LEGACY_ROOTS,
+  );
+  return roots.some((root) => isPlatformSubdomainHost(hostname, root));
+}

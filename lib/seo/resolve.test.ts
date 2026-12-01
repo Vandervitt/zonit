@@ -16,12 +16,20 @@ function draft(over: Partial<LandingPageDraft> = {}): LandingPageDraft {
 }
 
 describe("resolvePageMeta", () => {
-  it("无 seo：回退 hero（title 去换行、desc=subtitle、og=背景图、noindex=false）", () => {
+  it("无 seo：回退 hero（title 去换行、desc=subtitle、og=背景图、noindex=false、lang=en、dir=ltr）", () => {
     const r = resolvePageMeta(draft());
     expect(r.title).toBe("首屏标题 换行");
     expect(r.description).toBe("首屏副标题");
     expect(r.ogImage).toBe("https://img/bg.jpg");
     expect(r.noindex).toBe(false);
+    expect(r.lang).toBe("en");
+    expect(r.dir).toBe("ltr");
+  });
+  it("lang 与 dir：RTL 语言返回 dir=rtl，其余为 ltr", () => {
+    expect(resolvePageMeta(draft({ seo: { lang: "ar" } }))).toMatchObject({ lang: "ar", dir: "rtl" });
+    expect(resolvePageMeta(draft({ seo: { lang: "he-IL" } }))).toMatchObject({ lang: "he-IL", dir: "rtl" });
+    expect(resolvePageMeta(draft({ seo: { lang: "es" } }))).toMatchObject({ lang: "es", dir: "ltr" });
+    expect(resolvePageMeta(draft({ seo: { lang: "   " } }))).toMatchObject({ lang: "en", dir: "ltr" });
   });
   it("seo 覆盖：用覆盖值", () => {
     const r = resolvePageMeta(draft({ seo: { metaTitle: "自定义标题", metaDescription: "自定义描述", ogImage: "https://img/og.jpg", noindex: true } }));

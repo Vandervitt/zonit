@@ -4,9 +4,13 @@
 // 仅用于平台自有营销面，禁止用于租户 /p 落地页——否则会把平台品牌实体
 // （Organization/WebSite）注入客户页面，污染其 SEO/GEO 归属。
 import type { Metadata } from "next";
-import { htmlLang, ogLocale, hreflang, defaultLocale, locales, type Locale } from "@/lib/i18n/config";
-import { localePath, isLocalizedRoute } from "@/lib/i18n/routes";
+import { htmlLang, ogLocale, defaultLocale, type Locale } from "@/lib/i18n/config";
+import { localePath } from "@/lib/i18n/routes";
 import { fillCounts } from "@/lib/templates/stats";
+import { PLANS, PLAN_ORDER } from "@/lib/plans";
+import { Routes } from "@/lib/constants";
+import { getDictionary } from "@/lib/i18n/dictionaries";
+import { buildHreflangAlternates, NOINDEX_PATHS } from "./sitemap-entries";
 import { SITE_NAME } from "./site-name";
 
 // 生产由 Vercel 注入 NEXT_PUBLIC_APP_URL（= https://urgizat.com）；本地为
@@ -54,23 +58,18 @@ export function marketingMetadata(input: {
   ogDescription?: string;
   /** 自定义 OG 图（如模板缩略图）；缺省用品牌 OG 卡片。 */
   ogImage?: string;
+  /** 本页本身禁止收录时不再输出 hreflang，避免与 noindex 信号冲突。 */
+  noindex?: boolean;
 }): Metadata {
-  const canonical = absoluteUrl(localePath(input.locale, input.path));
+  const fullPath = localePath(input.locale, input.path);
+  const canonical = absoluteUrl(fullPath);
   const ogTitle = input.ogTitle ?? input.title;
   const ogDescription = input.ogDescription ?? input.description;
   const ogImage = input.ogImage
     ? { url: input.ogImage, alt: input.title }
     : { url: OG_IMAGE_URL, width: 1200, height: 630, alt: SITE_NAME };
-  // 未进入 LOCALIZED_ROUTES 的页面尚无 /zh 镜像，localePath 会原样返回英文侧路径；
-  // 此时若仍输出 languages，en 与 zh-Hans 会指向同一 URL——对搜索引擎是噪音。
-  const languages = isLocalizedRoute(input.path)
-    ? {
-        "x-default": absoluteUrl(localePath(defaultLocale, input.path)),
-        ...Object.fromEntries(
-          locales.map((l) => [hreflang[l], absoluteUrl(localePath(l, input.path))]),
-        ),
-      }
-    : undefined;
+  const isNoindex = input.noindex === true || NOINDEX_PATHS.includes(fullPath);
+  const languages = isNoindex ? undefined : buildHreflangAlternates(SITE_URL, input.path);
   return {
     title: input.title,
     description: input.description,
@@ -93,13 +92,37 @@ export function marketingMetadata(input: {
   };
 }
 
+function softwareOffers(includeAnnual = false) {
+  const offers: Record<string, unknown>[] = [];
+  for (const id of PLAN_ORDER) {
+    const plan = PLANS[id];
+    offers.push({
+      "@type": "Offer",
+      name: `${plan.label} (Monthly)`,
+      price: String(plan.prices.month),
+      priceCurrency: "USD",
+    });
+    if (includeAnnual && plan.prices.year > 0) {
+      offers.push({
+        "@type": "Offer",
+        name: `${plan.label} (Annual)`,
+        price: String(plan.prices.year),
+        priceCurrency: "USD",
+      });
+    }
+  }
+  return offers;
+}
+
 /**
- * 平台组织 + 站点 结构化数据（JSON-LD @graph），置于营销首页。
- * 让搜索引擎与生成式引擎（GEO）明确「Urgizat 是谁、做什么、主站在哪」。
+ * 平台组织 + 站点 + 软件应用 结构化数据（JSON-LD @graph），置于营销首页。
+ * 让搜索引擎与生成式引擎（GEO）明确「Urgizat 是谁、做什么、价格档位与主站在哪」。
  */
 export function siteStructuredData(locale: Locale): Record<string, unknown> {
   const orgId = `${SITE_URL}/#organization`;
-  const siteId = `${SITE_URL}/#website`;
+  const siteId =
+    locale === defaultLocale ? `${SITE_URL}/#website` : `${SITE_URL}/${locale}/#website`;
+  const softwareId = `${SITE_URL}/#software`;
   const description = siteDescription[locale];
   return {
     "@context": "https://schema.org",
@@ -115,11 +138,106 @@ export function siteStructuredData(locale: Locale): Record<string, unknown> {
       {
         "@type": "WebSite",
         "@id": siteId,
-        url: SITE_URL,
+        url: absoluteUrl(localePath(locale, Routes.Home)),
         name: SITE_NAME,
         description,
         inLanguage: htmlLang[locale],
         publisher: { "@id": orgId },
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": softwareId,
+        name: SITE_NAME,
+        applicationCategory: "BusinessApplication",
+        operatingSystem: "Web",
+        url: SITE_URL,
+        description,
+        inLanguage: htmlLang[locale],
+        publisher: { "@id": orgId },
+        offers: softwareOffers(),
+      },
+    ],
+  };
+}
+
+/** 定价页（/pricing）SoftwareApplication + 完整月付/年付报价结构化数据。 */
+export function softwareOfferJsonLd(locale: Locale): Record<string, unknown> {
+  return {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "@id": `${SITE_URL}/#software`,
+    name: SITE_NAME,
+    applicationCategory: "BusinessApplication",
+    operatingSystem: "Web",
+    url: absoluteUrl(localePath(locale, Routes.Pricing)),
+    description: siteDescription[locale],
+    inLanguage: htmlLang[locale],
+    publisher: { "@id": `${SITE_URL}/#organization` },
+    offers: softwareOffers(true),
+  };
+}
+
+/** 免费落地页自检器（/tools/landing-page-check）WebApplication 结构化数据。 */
+export function webApplicationToolJsonLd(locale: Locale): Record<string, unknown> {
+  const meta = getDictionary(locale).tools.check.meta;
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name: meta.title,
+    description: meta.description,
+    url: absoluteUrl(localePath(locale, Routes.PageCheck)),
+    applicationCategory: "UtilitiesApplication",
+    operatingSystem: "Web",
+    isAccessibleForFree: true,
+    inLanguage: htmlLang[locale],
+    offers: {
+      "@type": "Offer",
+      price: "0",
+      priceCurrency: "USD",
+    },
+    publisher: { "@id": `${SITE_URL}/#organization` },
+  };
+}
+
+/** 核心产品叙事页（WhatsApp / RFQ / Anti-duplication）WebPage + BreadcrumbList 结构化数据。 */
+export function productLandingJsonLd(input: {
+  locale: Locale;
+  path: string;
+  name: string;
+  description: string;
+}): Record<string, unknown> {
+  const pageUrl = absoluteUrl(localePath(input.locale, input.path));
+  const homeUrl = absoluteUrl(localePath(input.locale, Routes.Home));
+  const siteId =
+    input.locale === defaultLocale ? `${SITE_URL}/#website` : `${SITE_URL}/${input.locale}/#website`;
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        url: pageUrl,
+        name: input.name,
+        description: input.description,
+        inLanguage: htmlLang[input.locale],
+        isPartOf: { "@id": siteId },
+        about: { "@id": `${SITE_URL}/#software` },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: SITE_NAME,
+            item: homeUrl,
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: input.name,
+            item: pageUrl,
+          },
+        ],
       },
     ],
   };

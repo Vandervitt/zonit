@@ -22,19 +22,26 @@ vi.hoisted(() => {
 
 const mocks = vi.hoisted(() => ({
   host: "zapbridge.tech",
-  publishedRoutes: [] as { path: string; noindex: boolean }[],
+  publishedRoutes: [] as { path: string; noindex: boolean; is_platform_subdomain?: boolean }[],
 }));
 
 vi.mock("next/headers", () => ({
   headers: async () => new Headers({ host: mocks.host }),
 }));
 
+vi.mock("next/cache", () => ({
+  unstable_cache: (fn: (...a: unknown[]) => unknown) => fn,
+  revalidateTag: () => {},
+}));
+
 vi.mock("@/lib/domains-db", () => ({
   listPublishedRoutes: async () => mocks.publishedRoutes,
+  resolveTenantRoute: async () => null,
 }));
 
 import robots from "./robots";
-import { RSC_PREFETCH_DISALLOW } from "@/lib/seo/rsc";
+import { RSC_PREFETCH_DISALLOW, RSC_PREFETCH_DISALLOW_RULES } from "@/lib/seo/rsc";
+import { SITE_URL } from "@/lib/seo/site";
 
 /** 把 rules（对象或数组）拍平成 disallow 字符串数组，断言时不必关心形状。 */
 function allDisallows(rules: Awaited<ReturnType<typeof robots>>["rules"]): string[] {
@@ -51,7 +58,7 @@ beforeEach(() => {
 });
 
 describe("平台主域 robots", () => {
-  it("屏蔽 RSC 预取 URL——每条 user-agent 规则都要屏蔽，漏一条就等于没屏蔽", async () => {
+  it("屏蔽 RSC 预取 URL（含 ?_rsc= 与 &_rsc=）——每条 user-agent 规则都要屏蔽", async () => {
     const { rules } = await robots();
     const list = Array.isArray(rules) ? rules : [rules];
 
@@ -59,8 +66,16 @@ describe("平台主域 robots", () => {
     for (const rule of list) {
       const d = rule.disallow;
       const disallow = d === undefined ? [] : Array.isArray(d) ? d : [d];
-      expect(disallow).toContain(RSC_PREFETCH_DISALLOW);
+      for (const pattern of RSC_PREFETCH_DISALLOW_RULES) {
+        expect(disallow).toContain(pattern);
+      }
     }
+  });
+
+  it("从 www 抓取时 sitemap 仍锁定 SITE_URL，不跟随请求 host 漂移", async () => {
+    mocks.host = "www.zapbridge.tech";
+    const result = await robots();
+    expect(result.sitemap).toBe(`${SITE_URL}/sitemap.xml`);
   });
 
   it("原有的后台与接口屏蔽不受影响", async () => {
@@ -87,16 +102,28 @@ describe("租户自有域 robots", () => {
     expect(result.sitemap).toBe("https://acme.com/sitemap.xml");
   });
 
-  it("noindex 页面的路径与 RSC 屏蔽并存，不互相顶掉", async () => {
+  it("noindex 页面的路径精确结尾匹配且与 RSC 屏蔽并存，不误杀子路径", async () => {
     mocks.host = "acme.com";
     mocks.publishedRoutes = [
-      { path: "/lp", noindex: false },
+      { path: "/", noindex: true },
+      { path: "/invisalign", noindex: false },
       { path: "/secret", noindex: true },
     ];
 
     const disallow = allDisallows((await robots()).rules);
-    expect(disallow).toContain("/secret");
+    expect(disallow).toContain("/$");
+    expect(disallow).toContain("/secret$");
     expect(disallow).toContain(RSC_PREFETCH_DISALLOW);
+  });
+
+  it("平台试用子域整站 disallow 且不输出 sitemap", async () => {
+    mocks.host = "acme.zapbridge.site";
+    mocks.publishedRoutes = [{ path: "/", noindex: false, is_platform_subdomain: true }];
+
+    const result = await robots();
+    const { rules } = result;
+    expect(Array.isArray(rules) ? rules[0].disallow : rules.disallow).toBe("/");
+    expect(result.sitemap).toBeUndefined();
   });
 
   it("一张可收录页都没有时仍然禁整站——此时不必再单独屏蔽 RSC", async () => {

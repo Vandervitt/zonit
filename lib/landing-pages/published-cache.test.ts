@@ -19,12 +19,15 @@ vi.mock("@/lib/plans-db", () => ({
 }));
 
 const resolveTenantRoute = vi.fn();
+const listPublishedRoutes = vi.fn();
 vi.mock("@/lib/domains-db", () => ({
   resolveTenantRoute: (...a: unknown[]) => resolveTenantRoute(...a),
+  listPublishedRoutes: (...a: unknown[]) => listPublishedRoutes(...a),
 }));
 
 const {
   resolveTenantRouteCached,
+  listPublishedRoutesCached,
   invalidateTenantRoutes,
   getPublishedBySlugCached,
   getUserPlanCached,
@@ -38,6 +41,7 @@ beforeEach(() => {
   getPublishedBySlug.mockReset();
   getUserPlan.mockReset();
   resolveTenantRoute.mockReset();
+  listPublishedRoutes.mockReset();
 });
 
 describe("读路径", () => {
@@ -51,6 +55,13 @@ describe("读路径", () => {
     resolveTenantRoute.mockResolvedValue("acme");
     await expect(resolveTenantRouteCached("tenant.example", "/invisalign")).resolves.toBe("acme");
     expect(resolveTenantRoute).toHaveBeenCalledWith("tenant.example", "/invisalign");
+  });
+
+  it("已发布路径列表读时透传到 domains-db", async () => {
+    const rows = [{ path: "/", slug: "acme", updated_at: "2026-08-01", noindex: false }];
+    listPublishedRoutes.mockResolvedValue(rows);
+    await expect(listPublishedRoutesCached("tenant.example")).resolves.toEqual(rows);
+    expect(listPublishedRoutes).toHaveBeenCalledWith("tenant.example");
   });
 
   it("套餐读时透传到 plans-db", async () => {

@@ -499,6 +499,8 @@ export interface PageSeo {
   metaDescription?: string;
   ogImage?: string;
   noindex?: boolean;
+  /** BCP-47 页面语言标签（如 "en"、"es"、"ar"、"zh-Hans"），缺省为 "en"。 */
+  lang?: string;
 }
 
 // 方案 A：首屏 / 页脚为顶层必填字段（编译期保证），且不在 sections[] 中 → 天然固定、不可排序。

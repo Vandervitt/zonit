@@ -19,8 +19,8 @@ const data: HeroSection = {
 
 const contact: PageContact = { primary: "whatsapp", whatsapp: "+8613800138000" };
 
-const render = (layout?: HeroLayout) =>
-  renderToStaticMarkup(createElement(Hero, { data, contact, theme: defaultTheme, layout }));
+const render = (layout?: HeroLayout, embedded?: boolean) =>
+  renderToStaticMarkup(createElement(Hero, { data, contact, theme: defaultTheme, layout, embedded }));
 
 const LAYOUTS: HeroLayout[] = ["background", "split-right", "split-left", "centered"];
 
@@ -28,8 +28,17 @@ describe("Hero 布局变体", () => {
   it("四种布局均渲染且含标题与主 CTA", () => {
     for (const l of LAYOUTS) {
       const html = render(l);
+      expect(html).toContain("<h1");
       expect(html).toContain("Hero Title Here");
       expect(html).toContain("Get started");
+    }
+  });
+
+  it("embedded 模式下四种布局均不输出 <h1>（防止宿主页面双 H1）", () => {
+    for (const l of LAYOUTS) {
+      const html = render(l, true);
+      expect(html).not.toContain("<h1");
+      expect(html).toContain("Hero Title Here");
     }
   });
 

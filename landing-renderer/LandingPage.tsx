@@ -18,6 +18,7 @@ export function LandingPage({
   pageId = "",
   variant = IDENTITY_VARIANT,
   preview = false,
+  embedded = false,
   defaultDial,
   policyBase,
   companyInfo,
@@ -27,6 +28,8 @@ export function LandingPage({
   pageId?: string;
   variant?: PageVariant; // 反同质化变体；缺省恒等（输出不变）
   preview?: PreviewMode; // 预览渲染：留资表单停用提交；不完整 CTA 按钮显示占位标注而非隐藏
+  /** 嵌入到营销模板详情页时置 true：首屏标题降级，避免整页出现双 <h1>。 */
+  embedded?: boolean;
   defaultDial?: DialCode; // 按访客 IP 解析的默认国码；预览态不传，用组件内兜底
   /** 政策子页前缀（公开页 = 发布路径，预览 = /preview/{token}）；缺省不渲染政策链接 */
   policyBase?: string;
@@ -37,7 +40,7 @@ export function LandingPage({
   const logo = page.branding?.logo;
   return (
     <div className="min-h-screen bg-white font-sans text-slate-900">
-      <Hero data={page.hero} contact={page.contact} theme={resolved} logo={logo} layout={variant.heroLayout} preview={preview} />
+      <Hero data={page.hero} contact={page.contact} theme={resolved} logo={logo} layout={variant.heroLayout} preview={preview} embedded={embedded} />
       {page.sections.map((section, i) => renderSection(section, page.contact, resolved, i, variant, preview))}
       {page.leadForm?.enabled ? (
         <LeadForm
