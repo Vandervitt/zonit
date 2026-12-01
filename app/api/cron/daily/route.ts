@@ -13,6 +13,7 @@ import { deliverMany } from "@/lib/webhooks/dispatch";
 import { computeWeeklyDigests, trendText } from "@/lib/digest";
 import { sweepPublishQuota } from "@/lib/publish-quota-sweep";
 import { sweepTrialEmails } from "@/lib/billing/trial-emails-sweep";
+import { sweepActivationNudgeEmails } from "@/lib/activation/nudge-emails-sweep";
 import { sendWeeklyDigestEmail, sendLeadNudgeEmail } from "@/lib/email";
 import { getEmailDictionary } from "@/lib/i18n/emails";
 import { Routes } from "@/lib/constants";
@@ -110,6 +111,14 @@ export async function GET(request: NextRequest) {
   } catch (err) {
     console.error("cron/daily trial-emails sweep failed:", err);
     result.trialEmailsError = true;
+  }
+
+  // 激活挽回邮件：建页满 24h 仍未发布的用户，每人只发一次（幂等表 activation_nudge_emails）。
+  try {
+    result.activationNudge = await sweepActivationNudgeEmails(now);
+  } catch (err) {
+    console.error("cron/daily activation-nudge sweep failed:", err);
+    result.activationNudgeError = true;
   }
 
   // 限频计数行清理：留 24 小时足够任何窗口回看，再久只是占空间。

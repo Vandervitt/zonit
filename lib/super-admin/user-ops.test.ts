@@ -5,7 +5,7 @@ const NOW = new Date("2026-10-09T00:00:00Z");
 const day = (n: number) => new Date(NOW.getTime() + n * 86400_000).toISOString();
 
 const base: OpsFacts = {
-  createdAt: day(-10), lastSeenAt: day(-1), milestones: ["signup"],
+  createdAt: day(-10), pageCreatedAt: null, lastSeenAt: day(-1), milestones: ["signup"],
   publishedAt: null, lastLeadAt: null, compExpiresAt: null, paid: false, disabled: false, internal: false,
 };
 
@@ -32,6 +32,14 @@ describe("matchesView", () => {
     expect(matchesView(base, "stuck_no_page", NOW)).toBe(true);
     expect(matchesView({ ...base, createdAt: day(-2) }, "stuck_no_page", NOW)).toBe(false);
     expect(matchesView({ ...base, milestones: ["signup", "page_created"] }, "stuck_no_page", NOW)).toBe(false);
+  });
+
+  it("created_not_published：建页超过 24 小时仍未发布", () => {
+    const created = { ...base, milestones: ["signup", "page_created"] as OpsFacts["milestones"], pageCreatedAt: day(-2) };
+    expect(matchesView(created, "created_not_published", NOW)).toBe(true);
+    expect(matchesView({ ...created, pageCreatedAt: day(-0.5) }, "created_not_published", NOW)).toBe(false);
+    expect(matchesView({ ...created, milestones: ["signup", "page_created", "page_published"] }, "created_not_published", NOW)).toBe(false);
+    expect(matchesView(base, "created_not_published", NOW)).toBe(false);
   });
 
   it("published_no_lead：已发布超过 7 天且近 7 天无线索", () => {

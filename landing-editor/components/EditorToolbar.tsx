@@ -13,6 +13,7 @@ import { AntiBanPanel } from "./AntiBanPanel";
 import { SharePreviewPanel } from "./SharePreviewPanel";
 import { landingPreviewPath, Routes } from "@/lib/constants";
 import { useAdminT } from "@/lib/i18n/admin/context";
+import { trackActivationEvent } from "@/lib/activation-events-client";
 
 export function EditorToolbar() {
   const t = useAdminT().editor.toolbar;
@@ -73,8 +74,13 @@ export function EditorToolbar() {
   }, [dispatch]);
 
   function handlePublish() {
+    trackActivationEvent("publish_clicked", { pageId });
     const issues = collectPublishIssues(toDraft(state), issuesT);
     if (issues.length > 0) {
+      trackActivationEvent("publish_blocked", {
+        pageId,
+        detail: issues.slice(0, 2).join("; "),
+      });
       setBlockers(issues);
       return;
     }

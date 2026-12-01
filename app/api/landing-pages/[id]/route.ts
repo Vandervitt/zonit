@@ -4,6 +4,7 @@ import { auth } from "@/auth";
 import { ApiErrors } from "@/lib/constants";
 import { getLandingPage, updateLandingPageDraft, deleteLandingPage, renameLandingPage } from "@/lib/landing-pages/store";
 import { invalidateTenantRoutes } from "@/lib/landing-pages/published-cache";
+import { recordActivationEvent } from "@/lib/activation-events";
 
 /** Postgres 唯一约束冲突（23505）：同名落地页撞 idx_landing_pages_user_name。 */
 function isUniqueViolation(err: unknown): boolean {
@@ -32,6 +33,11 @@ export async function PUT(request: NextRequest, ctx: RouteContext<"/api/landing-
       data,
     });
     if (!row) return NextResponse.json({ error: ApiErrors.NOT_FOUND }, { status: 404 });
+    void recordActivationEvent({
+      userId: session.user.id,
+      event: "editor_saved",
+      pageId: id,
+    });
     return NextResponse.json(row);
   } catch (err) {
     if (isUniqueViolation(err)) {

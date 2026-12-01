@@ -27,6 +27,19 @@ Would you mind telling me in one line what happened? For example:
 
 A one-word reply is fine, and I read every one myself.`,
   },
+  created_not_published: {
+    label: "回访：已建页 24h 未发布",
+    subject: "Quick question about your Urgizat page",
+    body: `I'm Witt, the founder of Urgizat. I saw you created a landing page yesterday, and I noticed it hasn't been published yet.
+
+I'm not reaching out to sell anything — just curious where you got stuck. Would you mind replying with one quick line? For example:
+- you're still preparing product copy or images,
+- you weren't sure about domain setup (you can publish on a free platform subdomain first without buying or pointing a domain),
+- something in the editor didn't work the way you expected, or
+- you were just testing things out.
+
+A few words are enough, and I read every reply myself. If you share your product info or current site, I'm happy to help polish your first page so it's ready to go live.`,
+  },
   no_lead_check_in: {
     label: "回访：已发布但没线索",
     subject: "How is your page doing?",

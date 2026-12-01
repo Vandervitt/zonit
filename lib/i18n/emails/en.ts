@@ -97,6 +97,48 @@ export const emails = {
     ctaBilling: "See plans",
     ctaPages: "Manage landing pages",
   },
+
+  activationNudge: {
+    greeting: (name?: string | null) => {
+      const n = name?.trim();
+      return n ? `Hi ${n},` : "Hi there,";
+    },
+    signature: "Thanks,\nWitt\nFounder, Urgizat",
+    variants: {
+      unverified_domain: {
+        subject: "Quick help with your domain on Urgizat",
+        body: `I'm Witt, the founder of Urgizat. I noticed you created a landing page yesterday and started connecting a custom domain, which hasn't finished verifying yet.
+
+DNS propagation or record types can be annoying to troubleshoot. If you reply with the domain name or a screenshot of your DNS panel, I'll tell you the exact record to fix.
+
+Or if you just want to test the page right away, you can also publish to a free platform subdomain first while your custom domain finishes propagating. Just reply to this email if you need a hand.`,
+      },
+      ai_failed: {
+        subject: "Sorry about the AI glitch on your Urgizat page",
+        body: `I'm Witt, the founder of Urgizat. I noticed you created a page yesterday and ran into an AI generation error along the way — sorry about that.
+
+I'm curious if you got the copy and layout where you wanted, or if something still felt off. If you reply with your product or site URL, I'll personally help tune your first page so it's ready to publish.
+
+A one-line reply is plenty, and I read every one myself.`,
+      },
+      no_domain: {
+        subject: "Quick question about publishing your Urgizat page",
+        body: `I'm Witt, the founder of Urgizat. I saw you created a landing page yesterday, and it's still sitting in draft.
+
+If you're holding off because you don't have a custom domain ready yet, you can publish immediately on a free platform subdomain and switch to your own domain later.
+
+Otherwise, would you mind telling me in one line what held you up (copy, images, layout, or just testing things out)? I read every reply myself.`,
+      },
+      default: {
+        subject: "Quick question about your Urgizat page",
+        body: `I'm Witt, the founder of Urgizat. I noticed you created a landing page yesterday, and it hasn't been published yet.
+
+I'm not following up to sell you anything — when someone stops right before publishing, it usually means something in the flow got in the way. Mind telling me in one line what happened?
+
+A few words are enough, and if you need help polishing the page to get it live, just reply here.`,
+      },
+    },
+  },
 };
 
 export type EmailDictionary = typeof emails;

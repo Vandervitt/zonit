@@ -10,6 +10,7 @@ import { getDomainById, bindDomainToLandingPage } from "@/lib/domains-db";
 import { isReservedRoutePath, normalizeRoutePath, ROOT_PATH } from "@/lib/domains/route-path";
 import { addDomainToProject } from "@/lib/vercel";
 import { recordMilestone } from "@/lib/platform-milestones";
+import { recordActivationEvent } from "@/lib/activation-events";
 import { getPublishQuotaStatus } from "@/lib/publish-quota-db";
 
 export async function POST(request: NextRequest, ctx: RouteContext<"/api/landing-pages/[id]/publish">) {
@@ -28,6 +29,12 @@ export async function POST(request: NextRequest, ctx: RouteContext<"/api/landing
   if (page.status !== "published") {
     const quota = await getPublishQuotaStatus(session.user.id, new Date());
     if (quota && quota.publishedCount >= quota.limit) {
+      await recordActivationEvent({
+        userId: session.user.id,
+        event: "publish_blocked",
+        pageId: id,
+        detail: ApiErrors.PUBLISH_QUOTA_EXCEEDED,
+      });
       return NextResponse.json(
         { error: ApiErrors.PUBLISH_QUOTA_EXCEEDED, limit: quota.limit, published: quota.publishedCount },
         { status: 403 },
@@ -37,14 +44,32 @@ export async function POST(request: NextRequest, ctx: RouteContext<"/api/landing
 
   // 与客户端 ValidationBar / 发布按钮同一份门槛（collectPublishIssues），两端标准一致。
   if (!isLandingPageStructureValid(page.data) || collectPublishIssues(page.data).length > 0) {
+    await recordActivationEvent({
+      userId: session.user.id,
+      event: "publish_blocked",
+      pageId: id,
+      detail: ApiErrors.VALIDATION_FAILED,
+    });
     return NextResponse.json({ error: ApiErrors.VALIDATION_FAILED }, { status: 422 });
   }
 
   if (!domainId) {
+    await recordActivationEvent({
+      userId: session.user.id,
+      event: "publish_blocked",
+      pageId: id,
+      detail: ApiErrors.DOMAIN_REQUIRED,
+    });
     return NextResponse.json({ error: ApiErrors.DOMAIN_REQUIRED }, { status: 422 });
   }
   const domain = await getDomainById(domainId, session.user.id);
   if (!domain || !domain.enabled || !domain.verified) {
+    await recordActivationEvent({
+      userId: session.user.id,
+      event: "publish_blocked",
+      pageId: id,
+      detail: ApiErrors.DOMAIN_NOT_VERIFIED,
+    });
     return NextResponse.json({ error: ApiErrors.DOMAIN_NOT_VERIFIED }, { status: 422 });
   }
 
@@ -52,9 +77,21 @@ export async function POST(request: NextRequest, ctx: RouteContext<"/api/landing
   // 放进去就是「发布成功但永远 404」，客户无从自查。
   const path = normalizeRoutePath(rawPath ?? ROOT_PATH);
   if (!path) {
+    await recordActivationEvent({
+      userId: session.user.id,
+      event: "publish_blocked",
+      pageId: id,
+      detail: ApiErrors.PATH_INVALID,
+    });
     return NextResponse.json({ error: ApiErrors.PATH_INVALID }, { status: 422 });
   }
   if (isReservedRoutePath(path)) {
+    await recordActivationEvent({
+      userId: session.user.id,
+      event: "publish_blocked",
+      pageId: id,
+      detail: ApiErrors.PATH_RESERVED,
+    });
     return NextResponse.json({ error: ApiErrors.PATH_RESERVED }, { status: 422 });
   }
   // 位置被占用时沿用既有的「覆盖式替换」语义（原页从该位置下线），

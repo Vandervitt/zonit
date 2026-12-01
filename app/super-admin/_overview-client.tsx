@@ -53,7 +53,7 @@ const FUNNEL_STAGES: { event: MilestoneEvent; label: string; from?: MilestoneEve
   { event: "signup", label: "注册" },
   { event: "page_created", label: "创建落地页", from: "signup", dropView: "stuck_no_page", dropHint: "查看注册 3 天仍未建页的用户" },
   { event: "domain_verified", label: "域名验证（可选）", from: "page_created" },
-  { event: "page_published", label: "发布上线", from: "page_created" },
+  { event: "page_published", label: "发布上线", from: "page_created", dropView: "created_not_published", dropHint: "查看建页 24 小时仍未发布的用户" },
   { event: "first_lead", label: "收到首条线索", from: "page_published", dropView: "published_no_lead", dropHint: "查看发布 7 天仍无线索的用户" },
 ];
 

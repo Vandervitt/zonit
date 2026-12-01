@@ -8,15 +8,23 @@ import { PlanBadge } from "@/components/billing/PlanBadge";
 import { MailOutlined } from "@ant-design/icons";
 import { SendEmailModal } from "./SendEmailModal";
 
-interface DetailPage { id: string; name: string; status: string; slug: string | null; bound_domain: string | null }
+interface DetailPage {
+  id: string; name: string; status: string; slug: string | null; bound_domain: string | null;
+  created_at: string; updated_at: string;
+}
+interface DetailDomain {
+  id: string; domain: string; verified: boolean; enabled: boolean; is_platform_subdomain: boolean; created_at: string;
+}
 interface Detail {
   id: string; name: string | null; email: string;
   plan: PlanId; comp_plan: PlanId | null; comp_plan_expires_at: string | null; role: string;
   disabled_at: string | null; created_at: string; billing_provider: string | null; billing_customer_id: string | null;
-  leads_count: number; pages: DetailPage[];
+  leads_count: number; media_count: number; pages: DetailPage[]; domains: DetailDomain[];
   last_seen_at: string | null;
   milestones: { event: string; created_at: string }[];
   ai_jobs: { status: string; reason: string | null; created_at: string }[];
+  activation_events: { event: string; page_id: string | null; detail: string | null; created_at: string }[];
+  nudge_emails: { stage: string; variant: string; sent_at: string }[];
   trial_emails: { stage: string; sent_at: string }[];
   feedback: { source: string; message: string; created_at: string }[];
   notes: { id: string; body: string; author_email: string | null; created_at: string }[];
@@ -53,14 +61,39 @@ const MILESTONE_LABEL: Record<string, string> = {
 const TRIAL_STAGE_LABEL: Record<string, string> = {
   t_minus_3: "到期前 3 天提醒", expiry_day: "到期当天", win_back: "到期次日挽回",
 };
+const ACTIVATION_EVENT_LABEL: Record<string, string> = {
+  editor_opened: "打开编辑器",
+  editor_saved: "保存草稿",
+  publish_clicked: "点击发布",
+  publish_blocked: "发布受阻",
+  domain_add_started: "开始添加域名",
+};
+const NUDGE_STAGE_LABEL: Record<string, string> = {
+  created_not_published_24h: "建页 24h 未发布",
+};
 const AI_STATUS_COLOR: Record<string, string> = { succeeded: "success", failed: "error", pending: "processing" };
 
 const fmt = (iso: string) => dayjs(iso).format("YYYY-MM-DD HH:mm");
 
-// 运营时间线：里程碑、试用邮件、AI 生成、反馈按时间合并成一条线，一眼看出用户走到哪、我们做了什么。
+// 运营时间线：里程碑、试用邮件、挽回邮件、AI 生成、交互阻塞埋点、反馈按时间合并成一条线，一眼看出用户走到哪、我们做了什么。
 function buildTimeline(d: Detail) {
   const items: { at: string; color: string; label: React.ReactNode }[] = [
     ...d.milestones.map((m) => ({ at: m.created_at, color: "blue", label: MILESTONE_LABEL[m.event] ?? m.event })),
+    ...d.activation_events.map((e) => ({
+      at: e.created_at,
+      color: e.event === "publish_blocked" ? "red" : "cyan",
+      label: (
+        <>
+          {ACTIVATION_EVENT_LABEL[e.event] ?? e.event}
+          {e.detail && <Tag color={e.event === "publish_blocked" ? "error" : "default"} style={{ marginLeft: 6 }}>{e.detail}</Tag>}
+        </>
+      ),
+    })),
+    ...d.nudge_emails.map((n) => ({
+      at: n.sent_at,
+      color: "gray",
+      label: `自动挽回邮件 · ${NUDGE_STAGE_LABEL[n.stage] ?? n.stage} · ${n.variant}`,
+    })),
     ...d.trial_emails.map((t) => ({ at: t.sent_at, color: "gray", label: `邮件 · ${TRIAL_STAGE_LABEL[t.stage] ?? t.stage}` })),
     ...d.ai_jobs.map((j) => ({
       at: j.created_at,
@@ -215,6 +248,7 @@ export function UserDetailDrawer({
               {detail.last_seen_at ? fmt(detail.last_seen_at) : "—（活跃记录 2026-10-08 上线后未出现）"}
             </Descriptions.Item>
             <Descriptions.Item label="线索总数">{detail.leads_count}</Descriptions.Item>
+            <Descriptions.Item label="媒体素材数">{detail.media_count}</Descriptions.Item>
           </Descriptions>
 
           {emailOpen && (
@@ -263,6 +297,44 @@ export function UserDetailDrawer({
               { title: "状态", dataIndex: "status",
                 render: (s: string) => <Tag color={PAGE_STATUS[s]?.color}>{PAGE_STATUS[s]?.label ?? s}</Tag> },
               { title: "绑定域名", dataIndex: "bound_domain", render: (d: string | null) => d || "—" },
+              {
+                title: "最后修改",
+                dataIndex: "updated_at",
+                render: (u: string, row: DetailPage) => (
+                  <Space size={4}>
+                    <span>{fmt(u)}</span>
+                    {u === row.created_at && <Tag>未编辑</Tag>}
+                  </Space>
+                ),
+              },
+            ]}
+          />
+
+          <Typography.Title level={5} style={{ marginTop: 24 }}>名下域名（{detail.domains.length}）</Typography.Title>
+          <Table
+            size="small" rowKey="id" pagination={false} dataSource={detail.domains}
+            columns={[
+              { title: "域名", dataIndex: "domain" },
+              {
+                title: "类型",
+                dataIndex: "is_platform_subdomain",
+                render: (sub: boolean) => sub ? <Tag>平台子域</Tag> : <Tag color="blue">自有域名</Tag>,
+              },
+              {
+                title: "验证状态",
+                dataIndex: "verified",
+                render: (v: boolean) => v ? <Tag color="success">已验证</Tag> : <Tag color="warning">未验证</Tag>,
+              },
+              {
+                title: "启用",
+                dataIndex: "enabled",
+                render: (en: boolean) => en ? "是" : "否",
+              },
+              {
+                title: "创建时间",
+                dataIndex: "created_at",
+                render: (c: string) => fmt(c),
+              },
             ]}
           />
         </>
