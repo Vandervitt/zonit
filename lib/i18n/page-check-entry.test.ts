@@ -32,6 +32,19 @@ describe.each(locales)("%s 自检器入口文案", (locale) => {
   it("合规簇指南有专用次 CTA 文案", () => {
     expect(d.guides.detail.ctaPageCheck?.trim()).toBeTruthy();
   });
+
+  it("非合规簇指南与反同质化页均有自检器入口文案", () => {
+    expect(d.guides.detail.checkerBannerCta?.trim()).toBeTruthy();
+    expect(d.antiban.resources.checkerCta?.trim()).toBeTruthy();
+  });
+
+  it("自检器页面含至少 4 条 FAQ（供页面内容深度与 FAQPage 结构化数据）", () => {
+    expect(d.tools.check.faq.items.length).toBeGreaterThanOrEqual(4);
+    for (const item of d.tools.check.faq.items) {
+      expect(item.q.trim()).toBeTruthy();
+      expect(item.a.trim()).toBeTruthy();
+    }
+  });
 });
 
 it("合规簇非空——它是自检器的导流主力，清空等于把主入口拆了", () => {

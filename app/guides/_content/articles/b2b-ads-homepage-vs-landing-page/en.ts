@@ -3,6 +3,7 @@ import type { GuideArticle } from "../../types";
 export const b2bAdsHomepageVsLandingPage: GuideArticle = {
   slug: "b2b-ads-homepage-vs-landing-page",
   title: "Homepage or landing page for B2B ads: what a buyer needs after the click",
+  seoTitle: "B2B Ads: Homepage vs. Dedicated Landing Page",
   description:
     "When B2B ad clicks land on your homepage, buyers often can't find where to send a quote request. How the homepage and an RFQ landing page split the work, when the homepage is fine, and what belongs above the fold.",
   keywords: ["B2B ad landing page", "homepage vs landing page", "manufacturer landing page", "RFQ landing page"],

@@ -31,7 +31,11 @@ export const guides = {
     ctaRegister: "免费开始",
     // 合规簇专用次 CTA。措辞受自检器同一条红线约束（见 dictionaries/*/tools.ts）：
     // 不许承诺「会不会过审」，只说去看这张页面上有什么。
-    ctaPageCheck: "检查你现有的页面",
+    ctaPageCheck: "用免费落地页自检器查一查",
+    checkerBannerTitle: "投放前先自检一遍你现有的落地页",
+    checkerBannerDesc:
+      "贴入任意公开 HTTPS 地址，用免费落地页自检器查看政策链接、跳转链、联系方式与同意前追踪状态。",
+    checkerBannerCta: "免费落地页自检器",
     relatedHeading: "相关指南",
   },
 };

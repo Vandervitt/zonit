@@ -5,6 +5,7 @@
 // 文章就只是一篇孤立的博客；两边都在，才构成漏斗。以下断言把它钉住。
 import { describe, it, expect } from "vitest";
 import { getGuides, getGuideForIndustry, GUIDE_SLUGS, relatedGuides } from "@/app/guides/_content";
+import { getDictionary } from "@/lib/i18n/dictionaries";
 import { industryCategories } from "@/lib/templates/industries";
 import { locales } from "@/lib/i18n/config";
 
@@ -73,6 +74,27 @@ describe("行业获客文内容质量", () => {
   it("slug 唯一且为 URL 安全的小写短横线格式", () => {
     expect(new Set(GUIDE_SLUGS).size).toBe(GUIDE_SLUGS.length);
     for (const slug of GUIDE_SLUGS) expect(slug).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+  });
+
+  it.each(locales)("%s 设了 seoTitle 的文章必须非空且控制在 SERP 展示窗口内", (locale) => {
+    const maxLen = locale === "en" ? 60 : 35;
+    const withSeoTitle = getGuides(locale).filter((g) => g.seoTitle !== undefined);
+    expect(withSeoTitle.length).toBeGreaterThanOrEqual(9);
+    for (const g of withSeoTitle) {
+      expect(g.seoTitle!.trim(), `${g.slug} seoTitle 为空`).not.toBe("");
+      const fullTitle = `${g.seoTitle} | Urgizat`;
+      expect(fullTitle.length, `${g.slug} (${locale}) 标题超长: ${fullTitle}`).toBeLessThanOrEqual(maxLen);
+    }
+  });
+
+  it.each(locales)("%s 自检器平台指南与反同质化页引用的指南 slug 真实存在", (locale) => {
+    const dict = getDictionary(locale);
+    for (const item of dict.tools.check.platforms.items) {
+      expect(GUIDE_SLUGS, `tools.check.platforms 引用了不存在的指南: ${item.guideSlug}`).toContain(item.guideSlug);
+    }
+    for (const item of dict.antiban.resources.guides) {
+      expect(GUIDE_SLUGS, `antiban.resources 引用了不存在的指南: ${item.slug}`).toContain(item.slug);
+    }
   });
 });
 

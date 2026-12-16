@@ -3,6 +3,7 @@ import type { GuideArticle } from "../../types";
 export const b2bAdsHomepageVsLandingPage: GuideArticle = {
   slug: "b2b-ads-homepage-vs-landing-page",
   title: "B2B 广告打到独立站首页还是落地页：采购商点进来之后要看到什么",
+  seoTitle: "B2B 广告投首页还是落地页？外贸获客对比",
   description:
     "外贸广告点击落到独立站（官网）首页，采购商常常找不到询价入口。本文对比官网与询价落地页各自的职责，说明什么时候打首页没问题、什么时候必须单独做页，以及首屏该放什么。",
   keywords: ["外贸广告落地页", "B2B 广告落地页", "外贸独立站", "询价落地页"],

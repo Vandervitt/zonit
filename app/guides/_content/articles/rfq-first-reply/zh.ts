@@ -3,6 +3,7 @@ import type { GuideArticle } from "../../types";
 export const rfqFirstReply: GuideArticle = {
   slug: "rfq-first-reply",
   title: "外贸询盘怎么回：第一封回复决定你进不进候选名单",
+  seoTitle: "外贸询盘第一封怎么回？拿单首回框架与避坑",
   description:
     "询盘进来之后，先发什么、多快发、该问什么？本文讲第一封回复的结构、按询盘类型分流的处理方式，以及跨时区时怎么不让询盘在夜里凉掉。",
   keywords: ["外贸询盘回复", "询盘跟进", "RFQ 回复", "外贸开发信"],

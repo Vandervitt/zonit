@@ -3,6 +3,7 @@ import type { GuideArticle } from "../../types";
 export const facebookAdLandingPageCompliance: GuideArticle = {
   slug: "facebook-ad-landing-page-compliance",
   title: "Facebook 广告落地页怎么做才不被拒审：8 个合规要点",
+  seoTitle: "Facebook 广告落地页防拒审 8 个合规要点",
   description:
     "Facebook / Meta 广告落地页被拒审、限流怎么办？拆解 8 个最常见的合规问题——落地页与广告一致性、隐私政策、夸大功效、页面结构雷同判重——附上线前自查清单。",
   keywords: ["Facebook 广告落地页", "落地页拒审", "Meta 广告合规", "落地页限流"],

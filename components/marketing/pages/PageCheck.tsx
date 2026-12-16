@@ -31,6 +31,18 @@ const RELATED_GUIDES = [
   "landing-page-privacy-policy-footer",
 ] as const;
 
+function faqJsonLd(items: readonly { q: string; a: string }[]): Record<string, unknown> {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: items.map((f) => ({
+      "@type": "Question",
+      name: f.q,
+      acceptedAnswer: { "@type": "Answer", text: f.a },
+    })),
+  };
+}
+
 export function PageCheckView({ locale }: { locale: Locale }) {
   const dict = getDictionary(locale);
   const t = dict.tools.check;
@@ -40,6 +52,7 @@ export function PageCheckView({ locale }: { locale: Locale }) {
   return (
     <div className={`min-h-screen bg-background ${fonts.body}`}>
       <JsonLd data={webApplicationToolJsonLd(locale)} />
+      <JsonLd data={faqJsonLd(t.faq.items)} />
       <SiteNav fonts={fonts} locale={locale} />
       <main className="mx-auto max-w-3xl px-6 pb-24 pt-32">
         <span className={`text-xs uppercase tracking-[0.22em] text-aqua-600 ${fonts.mono}`}>
@@ -57,6 +70,73 @@ export function PageCheckView({ locale }: { locale: Locale }) {
         <PageCheckBatchForm copy={batchCopy} locale={locale} />
 
         <section className="mt-16">
+          <h2 className={`text-lg font-bold tracking-tight text-foreground ${fonts.display}`}>
+            {t.inspections.heading}
+          </h2>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+            {t.inspections.intro}
+          </p>
+          <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {t.inspections.items.map((item) => (
+              <div
+                key={item.title}
+                className="rounded-xl border border-border bg-white/60 p-5"
+              >
+                <h3 className="text-sm font-semibold text-foreground">{item.title}</h3>
+                <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">{item.desc}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="mt-14">
+          <h2 className={`text-lg font-bold tracking-tight text-foreground ${fonts.display}`}>
+            {t.platforms.heading}
+          </h2>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+            {t.platforms.intro}
+          </p>
+          <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
+            {t.platforms.items.map((item) => (
+              <Link
+                key={item.guideSlug}
+                href={localePath(locale, guideDetailPath(item.guideSlug))}
+                className="group flex flex-col justify-between rounded-xl border border-border bg-white/60 p-5 transition-colors hover:border-aqua-300"
+              >
+                <div>
+                  <h3 className="text-sm font-semibold text-foreground group-hover:text-aqua-700">
+                    {item.name}
+                  </h3>
+                  <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+                    {item.focus}
+                  </p>
+                </div>
+                <span className="mt-3 text-xs font-medium text-aqua-700">
+                  {t.platforms.readGuide} →
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        <section className="mt-14">
+          <h2 className={`text-lg font-bold tracking-tight text-foreground ${fonts.display}`}>
+            {t.faq.heading}
+          </h2>
+          <div className="mt-5 space-y-3">
+            {t.faq.items.map((item) => (
+              <div
+                key={item.q}
+                className="rounded-xl border border-border bg-white/60 px-5 py-4"
+              >
+                <h3 className="text-sm font-semibold text-foreground">{item.q}</h3>
+                <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">{item.a}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="mt-14">
           <h2 className={`text-lg font-bold tracking-tight text-foreground ${fonts.display}`}>
             {guides.detail.relatedHeading}
           </h2>

@@ -3,6 +3,7 @@ import type { GuideArticle } from "../../types";
 export const tiktokLandingPageCompliance: GuideArticle = {
   slug: "tiktok-landing-page-compliance",
   title: "TikTok 落地页拒审：和 Meta 差在哪",
+  seoTitle: "TikTok 广告落地页拒审：和 Meta 差在哪",
   description:
     "一张在 Meta 过审的页面，到 TikTok 照样可能被拒。本文讲清两边的分歧点、TikTok 审得更严的类目，以及最容易踩的「广告与页面一致性」规则。",
   keywords: ["TikTok 落地页拒审", "TikTok 广告落地页", "TikTok 广告政策", "TikTok 素材合规"],

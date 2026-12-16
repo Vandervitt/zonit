@@ -1,9 +1,9 @@
 export const antiban = {
   meta: {
-    title: "Anti-duplication — stop same-template pages from looking cloned | Urgizat",
+    title: "Stop Ad Landing Page Duplicate Flags & Bans | Urgizat",
     description:
       "Near-identical pages get flagged as duplicate content by ad platforms, bringing rejections and throttling. Urgizat builds anti-duplication into the Agency plan: your content stays exactly as written while the page's structural fingerprint is scattered, lowering the odds that same-template pages are judged duplicates — reshuffle any time in one click.",
-    ogTitle: "Anti-duplication — stop same-template pages from looking cloned",
+    ogTitle: "Stop Ad Landing Page Duplicate Flags, Throttling & Bans",
     ogDescription:
       "Same content, different structure. Scatter the structural fingerprint for advertisers running at scale, and lower the odds of a false duplicate-detection hit — this is not cloaking, it is a guardrail for legitimate advertisers.",
   },
@@ -72,5 +72,32 @@ export const antiban = {
     desc: "Running at volume — many advertisers, many pages in parallel — the real risk is getting linked together and taken down as a group. Anti-duplication is built into the Agency plan: every published page carries its own structural variant and can be reshuffled at any time, lowering the risk that pages get associated and flagged in bulk.",
     ctaPrimary: "Explore the Agency plan",
     ctaSecondary: "Create a page free first",
+  },
+  resources: {
+    kicker: "// compliance toolkit",
+    title: "Audit existing pages and read platform rules",
+    desc: "Structural anti-duplication lowers clone risk across pages, while each ad platform still evaluates policy links, redirects, and tracking behavior.",
+    checkerTitle: "Check an existing landing page before scaling ads",
+    checkerDesc:
+      "Inspect privacy and terms links, redirect hops, contact reachability, mobile viewport, and pre-consent tracking on any public HTTPS URL.",
+    checkerCta: "Free landing page checker",
+    guidesHeading: "Related compliance guides",
+    guides: [
+      {
+        slug: "ad-account-ban-landing-page-audit",
+        title: "Account restricted or throttled? Audit the landing page first",
+        desc: "The order to check your page when an account gets restricted, and what to do while the appeal sits.",
+      },
+      {
+        slug: "landing-page-duplicate-detection",
+        title: "Structural duplicate detection: why copy edits alone fail",
+        desc: "What ad platforms compare when looking for duplicate pages, and how structural fingerprinting changes at scale.",
+      },
+      {
+        slug: "facebook-ad-landing-page-compliance",
+        title: "Facebook ad landing page compliance: 8 points before launch",
+        desc: "Ad-to-page consistency, policy footers, claims, and duplicate page signals to clear before running Meta traffic.",
+      },
+    ],
   },
 };

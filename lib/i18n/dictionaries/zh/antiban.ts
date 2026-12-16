@@ -1,9 +1,9 @@
 export const antiban = {
   meta: {
-    title: "反同质化风控 — 让同模板页面不再千篇一律 | Urgizat",
+    title: "防止广告落地页被判重复、限流与关联封号 | Urgizat",
     description:
       "页面雷同容易被投放平台判为重复内容，带来拒审与限流。Urgizat 的反同质化风控为 Agency 套餐内建：内容保持一致，打散页面结构指纹，降低同模板页面被判重的概率，并支持一键重洗。",
-    ogTitle: "反同质化风控 — 让同模板页面不再千篇一律",
+    ogTitle: "防止广告落地页被判重复、限流与关联封号 — 反同质化风控",
     ogDescription:
       "内容保持一致，结构各不相同。为规模化投放的广告主打散页面结构指纹，降低被相似度检测误判的概率——这不是 cloaking，是正当广告主的护栏。",
   },
@@ -72,5 +72,32 @@ export const antiban = {
     desc: "批量投放、多广告主、多页面并跑，最怕的就是彼此关联被连坐。反同质化风控引擎为 Agency 套餐内建：每个已发布页拥有独立的结构变体，随时可一键重洗，降低批量页面被关联判重的风险。",
     ctaPrimary: "了解 Agency 套餐",
     ctaSecondary: "先免费创建页面",
+  },
+  resources: {
+    kicker: "// 合规排查工具与指南",
+    title: "起量前先查现有页面，再对照各平台规则",
+    desc: "结构反同质化用来降低同模板判重风险；在此之外，广告平台仍会核查政策链接、跳转链与同意前追踪行为。",
+    checkerTitle: "放量前先检查你现有的落地页",
+    checkerDesc:
+      "贴入任意公开 HTTPS 地址，一次查看隐私政策与条款可达性、跳转链、联系方式、移动端视口与同意前追踪情况。",
+    checkerCta: "免费落地页自检器",
+    guidesHeading: "延伸阅读：投放合规指南",
+    guides: [
+      {
+        slug: "ad-account-ban-landing-page-audit",
+        title: "账户被限或被限流？先查落地页",
+        desc: "账户受限或限流时，按什么顺序排查落地页，以及申诉等待期该做什么。",
+      },
+      {
+        slug: "landing-page-duplicate-detection",
+        title: "结构雷同判重：为什么文案都改了，页面还是被判重",
+        desc: "拆解平台查重到底在比什么、哪些结构信号在你手里，以及规模化投放时的规则变化。",
+      },
+      {
+        slug: "facebook-ad-landing-page-compliance",
+        title: "Facebook 广告落地页怎么做才不被拒审：8 个合规要点",
+        desc: "投放前先排掉广告一致性、合规页脚、功效宣称与同模板雷同判重 8 项隐患。",
+      },
+    ],
   },
 };

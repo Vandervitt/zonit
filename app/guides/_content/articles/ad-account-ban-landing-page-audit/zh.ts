@@ -3,6 +3,7 @@ import type { GuideArticle } from "../../types";
 export const adAccountBanLandingPageAudit: GuideArticle = {
   slug: "ad-account-ban-landing-page-audit",
   title: "账户被限或被限流？先查落地页",
+  seoTitle: "广告账户被限流或封号？落地页合规排查清单",
   description:
     "账户出事时多数人回头改素材，但更常见的原因在落地页。本文给出自查的先后顺序，以及申诉等待期该做什么、不该做什么。",
   keywords: ["广告账户被封", "广告账户受限", "广告限流", "落地页政策自查"],

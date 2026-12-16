@@ -5,6 +5,7 @@ export const b2bRfqLeadGeneration: GuideArticle = {
   // 标题对准 GSC 实际带来展示的查询（request for quote leads / rfq lead generation）。
   // 注意不写成「我们卖询价线索」：本文讲的是自己产出能报价的询价，不是线索中介。
   title: "RFQ lead generation: request-for-quote leads your sales team can actually price",
+  seoTitle: "B2B RFQ Landing Page: Capture Quotable Leads",
   description:
     "Request for quote (RFQ) leads are only worth chasing if you can price them. A generic contact form produces enquiries you cannot quote; this covers the five fields that make an RFQ actionable, why MOQ belongs on the page and price does not, and what makes a supplier look credible.",
   keywords: [

@@ -3,6 +3,7 @@ import type { GuideArticle } from "../../types";
 export const crossBorderLeadGeneration: GuideArticle = {
   slug: "cross-border-lead-generation",
   title: "跨境获客：当买家在另一个国家，落地页要变什么",
+  seoTitle: "跨境获客落地页怎么做？海外买家转化要点",
   description:
     "把生意做到另一个市场，落地页的任务会变。本文拆解跨越国界后真正会失效的四件事——渠道、信任、合规、时区——以及一张页面要怎么搭才能同时扛住这四项。",
   keywords: ["跨境获客", "海外获客", "出海落地页", "跨境落地页"],

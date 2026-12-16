@@ -3,6 +3,7 @@ import type { GuideArticle } from "../../types";
 export const landingPageDuplicateDetection: GuideArticle = {
   slug: "landing-page-duplicate-detection",
   title: "Structural duplicate detection: why your pages get flagged even when the copy is different",
+  seoTitle: "Ad Landing Page Duplicate Detection Explained",
   description:
     "Rewriting the text does not make two pages different. This covers what actually gets compared when platforms look for duplicates, which signals you control, and what changes if you run many pages.",
   keywords: [

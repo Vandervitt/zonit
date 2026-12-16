@@ -3,6 +3,7 @@ import type { GuideArticle } from "../../types";
 export const tiktokLandingPageCompliance: GuideArticle = {
   slug: "tiktok-landing-page-compliance",
   title: "TikTok landing page rejections: what differs from Meta",
+  seoTitle: "TikTok Ad Landing Page Compliance vs. Meta",
   description:
     "A page that clears Meta review can still fail on TikTok. This covers where the two diverge, the categories TikTok treats more strictly, and the ad-to-page consistency rule that catches most advertisers.",
   keywords: [

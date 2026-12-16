@@ -3,6 +3,7 @@ import type { GuideArticle } from "../../types";
 export const googleAdsLandingPagePolicy: GuideArticle = {
   slug: "google-ads-landing-page-policy",
   title: "Google Ads 目标网址要求：页面为什么被拒登",
+  seoTitle: "Google Ads 落地页拒登原因与目标网址合规",
   description:
     "Google 审的是落地页而不只是广告。本文讲清广告主最常踩的目标网址要求、「拒登」与「Ad Rank 低」的区别，以及该先修哪一个。",
   keywords: ["Google Ads 落地页", "目标网址要求", "广告被拒登", "着陆页体验"],

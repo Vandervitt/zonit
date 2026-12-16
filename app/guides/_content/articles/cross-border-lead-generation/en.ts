@@ -3,6 +3,7 @@ import type { GuideArticle } from "../../types";
 export const crossBorderLeadGeneration: GuideArticle = {
   slug: "cross-border-lead-generation",
   title: "Cross-border lead generation: what changes when the buyer is in another country",
+  seoTitle: "Cross-Border Lead-Gen Landing Page Checklist",
   description:
     "Selling into another market changes what a landing page has to do. This covers the four things that break across a border — channel, trust, compliance, and time zones — and how to structure a page that survives all four.",
   keywords: [

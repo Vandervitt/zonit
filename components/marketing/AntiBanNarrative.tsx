@@ -16,7 +16,7 @@ import {
   ArrowRight,
   Sparkles,
 } from "lucide-react";
-import { Routes } from "@/lib/constants";
+import { Routes, guideDetailPath } from "@/lib/constants";
 import { Backdrop, SiteNav, SiteFooter, SectionHead, PricingLink, fadeUp, type Fonts } from "./chrome";
 import { ctaPrimary, ctaGhost, gradientText, glassCard, pill, glowAura } from "@/lib/theme";
 import { getDictionary, type Dictionary } from "@/lib/i18n/dictionaries";
@@ -201,6 +201,58 @@ function Ethics({ fonts, t }: { fonts: Fonts; t: AntiBanDict }) {
   );
 }
 
+function Resources({ fonts, locale, t }: { fonts: Fonts; locale: Locale; t: AntiBanDict }) {
+  return (
+    <section className="relative px-6 py-20">
+      <SectionHead
+        kicker={t.resources.kicker}
+        title={t.resources.title}
+        desc={t.resources.desc}
+        fonts={fonts}
+      />
+      <div className="mx-auto mt-12 max-w-4xl space-y-6">
+        <div className={`flex flex-col items-start justify-between gap-5 p-6 sm:flex-row sm:items-center sm:p-8 ${glassCard}`}>
+          <div>
+            <h3 className={`text-lg font-semibold text-foreground ${fonts.display}`}>
+              {t.resources.checkerTitle}
+            </h3>
+            <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground">
+              {t.resources.checkerDesc}
+            </p>
+          </div>
+          <Link href={localePath(locale, Routes.PageCheck)} className={`${ctaGhost} shrink-0`}>
+            {t.resources.checkerCta}
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+
+        <div>
+          <h3 className={`text-sm font-semibold uppercase tracking-[0.12em] text-muted-foreground ${fonts.mono}`}>
+            {t.resources.guidesHeading}
+          </h3>
+          <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
+            {t.resources.guides.map((g) => (
+              <Link
+                key={g.slug}
+                href={localePath(locale, guideDetailPath(g.slug))}
+                className={`group flex flex-col justify-between p-5 transition-transform hover:-translate-y-0.5 ${glassCard}`}
+              >
+                <div>
+                  <h4 className="text-sm font-semibold leading-snug text-foreground group-hover:text-aqua-700">
+                    {g.title}
+                  </h4>
+                  <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{g.desc}</p>
+                </div>
+                <ArrowRight className="mt-4 h-4 w-4 text-aqua-600 transition-transform group-hover:translate-x-0.5" />
+              </Link>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 /* ------------------------------------------------------------------ *
  * Agency 门控 + 结尾 CTA
  * ------------------------------------------------------------------ */
@@ -253,6 +305,7 @@ export default function AntiBanNarrative({ fonts, locale }: { fonts: Fonts; loca
           <Fears fonts={fonts} t={t} />
           <Mechanisms fonts={fonts} t={t} />
           <Ethics fonts={fonts} t={t} />
+          <Resources fonts={fonts} locale={locale} t={t} />
           <AgencyCta fonts={fonts} locale={locale} t={t} />
         </main>
         <SiteFooter fonts={fonts} locale={locale} />

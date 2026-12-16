@@ -3,6 +3,7 @@ import type { GuideArticle } from "../../types";
 export const adAccountBanLandingPageAudit: GuideArticle = {
   slug: "ad-account-ban-landing-page-audit",
   title: "Account restricted or throttled? Audit the landing page first",
+  seoTitle: "Ad Account Restricted? Audit Your Landing Page",
   description:
     "When an account gets restricted, most people re-examine the creative. The page is the more common cause. This is the order to check things in, and what to do while the appeal sits.",
   keywords: [

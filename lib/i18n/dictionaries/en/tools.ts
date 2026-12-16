@@ -34,6 +34,84 @@ export const tools = {
       check_failed: "We couldn't finish reading that page. It may be slow or blocking us.",
       generic: "Something went wrong. Try again in a moment.",
     },
+    inspections: {
+      heading: "What this landing page checker inspects",
+      intro:
+        "Every check reports observable signals in your public HTML, HTTP response, or a real browser session — no scores, no predictions, and no promise of ad approval.",
+      items: [
+        {
+          title: "Policy links & reachability",
+          desc: "Looks for privacy policy and terms links in your page HTML and probes whether those URLs actually return HTTP 2xx/3xx instead of 404.",
+        },
+        {
+          title: "Redirect chain & final status",
+          desc: "Checks HTTPS delivery, counts redirect hops from the ad click URL to the final destination, and surfaces 4xx/5xx responses.",
+        },
+        {
+          title: "Contact & lead-capture reachability",
+          desc: "Detects lead forms, mailto emails, and tel links, checks whether a form exceeds 5 fields, and notes if conversion elements appear early in the HTML.",
+        },
+        {
+          title: "Tracking & pre-consent signals",
+          desc: "Inspects static HTML for pixels and consent tools, and lets signed-in users run a real browser check to see what fires before consent.",
+        },
+        {
+          title: "Mobile viewport & load signals",
+          desc: "Checks for a mobile viewport declaration, flags disabled pinch-zoom, and notes heavy HTML payloads or render-blocking scripts.",
+        },
+        {
+          title: "Side-by-side batch comparison",
+          desc: "Compares up to 5 landing page URLs in one table so agencies and media buyers can spot missing links or tracking differences across campaigns.",
+        },
+      ],
+    },
+    platforms: {
+      heading: "What ad reviewers commonly check by platform",
+      intro:
+        "Meta, Google Ads, and TikTok evaluate destination pages differently. Each summary links to the platform guide.",
+      readGuide: "Read guide",
+      items: [
+        {
+          name: "Meta (Facebook & Instagram)",
+          focus:
+            "Consistent ad-to-page claims, accessible privacy policy and contact details, and avoiding near-identical template clones across ad accounts.",
+          guideSlug: "facebook-ad-landing-page-compliance",
+        },
+        {
+          name: "Google Ads",
+          focus:
+            "Crawlable HTTPS destination URLs (not blocked by robots.txt), reliable mobile usability, minimal redirect hops, and transparent business identity.",
+          guideSlug: "google-ads-landing-page-policy",
+        },
+        {
+          name: "TikTok Ads",
+          focus:
+            "Mobile-readable layout without zoom locks, functioning forms or contact links, clear policy disclosures, and matching offer details.",
+          guideSlug: "tiktok-landing-page-compliance",
+        },
+      ],
+    },
+    faq: {
+      heading: "Frequently asked questions",
+      items: [
+        {
+          q: "Does this checker score my page or tell me if an ad will be approved?",
+          a: "No. It lists factual observations about your page — such as missing policy links, redirect hops, or viewport settings — without a score or approval verdict. Only the ad platform reviewing your campaign decides approval.",
+        },
+        {
+          q: "Can it detect Meta, TikTok, or Google pixels injected via JavaScript or GTM?",
+          a: "Static HTML checks only see scripts present in the initial HTML, so dynamically injected pixels show as not found in initial HTML. Sign in to run the real browser check, which opens the page and records actual tracking requests before consent.",
+        },
+        {
+          q: "Are generated check reports indexed by search engines?",
+          a: "No. Single-page and batch comparison reports output a noindex meta tag so third parties cannot find your URL checks in search results, and stored results expire after 30 days.",
+        },
+        {
+          q: "Can agencies check multiple landing pages at once?",
+          a: "Yes. Use the multi-page comparison form above to paste 2 to 5 HTTPS URLs (one per line) and inspect the same signals side by side.",
+        },
+      ],
+    },
   },
 
   report: {

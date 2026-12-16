@@ -33,7 +33,11 @@ export const guides = {
     ctaRegister: "Start free",
     // 合规簇专用次 CTA。措辞受自检器同一条红线约束（见 dictionaries/*/tools.ts）：
     // 不许承诺「会不会过审」，只说去看这张页面上有什么。
-    ctaPageCheck: "Check a page you already have",
+    ctaPageCheck: "Run free landing page checker",
+    checkerBannerTitle: "Audit your own landing page before running traffic",
+    checkerBannerDesc:
+      "Paste any public HTTPS URL into our free landing page checker to inspect policy links, redirects, contact reachability, and pre-consent tracking.",
+    checkerBannerCta: "Free landing page checker",
     relatedHeading: "Related guides",
   },
 };

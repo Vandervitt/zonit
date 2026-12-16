@@ -3,6 +3,7 @@ import type { GuideArticle } from "../../types";
 export const b2bRfqLeadGeneration: GuideArticle = {
   slug: "b2b-rfq-lead-generation",
   title: "外贸询盘获客：怎么设计一张能直接报价的询价单（RFQ）",
+  seoTitle: "外贸询盘表单怎么设计：写出能直接报价的 RFQ",
   description:
     "海外采购商的询盘（RFQ）只有能报价才值得跟。通用联系表单收上来的询盘没法报价——本文讲清让询价单可执行的五个字段、为什么起订量要写在页面上而价格不要，以及什么样的供应商页面显得可信。",
   keywords: ["外贸询盘", "询价单", "RFQ", "询价表单设计", "B2B 获客", "供应商落地页"],

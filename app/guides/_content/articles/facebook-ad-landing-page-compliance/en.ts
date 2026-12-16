@@ -3,6 +3,7 @@ import type { GuideArticle } from "../../types";
 export const facebookAdLandingPageCompliance: GuideArticle = {
   slug: "facebook-ad-landing-page-compliance",
   title: "Keeping a Facebook ad landing page out of rejection: 8 compliance points",
+  seoTitle: "Facebook Ad Landing Page Compliance (8 Rules)",
   description:
     "Facebook / Meta ad landing page rejected or throttled? This breaks down the eight most common compliance problems — ad-to-page consistency, privacy policy, exaggerated claims, duplicate page structure — with a pre-launch self-check list.",
   keywords: ["Facebook ad landing page", "landing page rejection", "Meta ad compliance", "ad throttling"],

@@ -3,6 +3,7 @@ import type { GuideArticle } from "../../types";
 export const rfqFirstReply: GuideArticle = {
   slug: "rfq-first-reply",
   title: "Replying to an RFQ: the first response that gets you shortlisted",
+  seoTitle: "How to Reply to an RFQ: First Response Guide",
   description:
     "What to send when a request for quote arrives, how fast, and what to ask. The structure of a first reply, how to triage RFQs by quality, and how to keep enquiries from going cold across time zones.",
   keywords: ["RFQ response", "reply to request for quote", "B2B enquiry follow-up", "supplier quote reply"],

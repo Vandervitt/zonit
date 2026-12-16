@@ -29,12 +29,13 @@ function guideOgImage(g: GuideArticle, locale: Locale): string {
 export async function guideDetailMetadata(slug: string, locale: Locale): Promise<Metadata> {
   const g = getGuide(locale, slug);
   if (!g) return {};
+  const metaTitle = g.seoTitle ?? g.title;
   return marketingMetadata({
     locale,
-    title: `${g.title} | Urgizat`,
+    title: `${metaTitle} | Urgizat`,
     description: g.description,
     path: guideDetailPath(g.slug),
-    ogTitle: g.title,
+    ogTitle: metaTitle,
     ogImage: guideOgImage(g, locale),
   });
 }
@@ -185,6 +186,21 @@ export function GuideDetailView({ slug, locale }: { slug: string; locale: Locale
             </Link>
           </div>
         </section>
+
+        {g.ctaTarget !== "anti-ban" && (
+          <section className="mt-8 flex flex-col items-start justify-between gap-4 rounded-2xl border border-border bg-white/60 p-6 sm:flex-row sm:items-center">
+            <div>
+              <h2 className="text-sm font-semibold text-foreground">{t.checkerBannerTitle}</h2>
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{t.checkerBannerDesc}</p>
+            </div>
+            <Link
+              href={localePath(locale, Routes.PageCheck)}
+              className="shrink-0 rounded-xl border border-border bg-white px-4 py-2 text-xs font-medium text-foreground transition-colors hover:border-aqua-300 hover:text-aqua-700"
+            >
+              {t.checkerBannerCta} →
+            </Link>
+          </section>
+        )}
 
         {related.length > 0 && (
           <section className="mt-16">

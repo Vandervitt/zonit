@@ -3,6 +3,7 @@ import type { GuideArticle } from "../../types";
 export const googleAdsLandingPagePolicy: GuideArticle = {
   slug: "google-ads-landing-page-policy",
   title: "Google Ads destination requirements: why pages get disapproved",
+  seoTitle: "Google Ads Landing Page Policy & Disapprovals",
   description:
     "Google reviews the destination, not just the ad. This covers the destination requirements most advertisers trip over, how disapproval differs from low Ad Rank, and what to fix first.",
   keywords: [

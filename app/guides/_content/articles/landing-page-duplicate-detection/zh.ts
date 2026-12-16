@@ -3,6 +3,7 @@ import type { GuideArticle } from "../../types";
 export const landingPageDuplicateDetection: GuideArticle = {
   slug: "landing-page-duplicate-detection",
   title: "结构雷同判重：为什么文案都改了，页面还是被判重",
+  seoTitle: "广告落地页结构雷同被判重？原理与排查",
   description:
     "把文字改一遍并不会让两张页面变得不同。本文讲清平台查重时到底在比什么、哪些信号在你手里，以及页面一多之后规则会怎么变。",
   keywords: ["落地页判重", "页面指纹", "广告账户重复内容", "反同质化落地页"],

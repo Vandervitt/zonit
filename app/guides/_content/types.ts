@@ -21,6 +21,8 @@ export interface GuideArticle {
   slug: string;
   /** H1 + meta 标题基底 */
   title: string;
+  /** 可选 SERP 精简标题（仅用于 <title> / ogTitle，正文 H1 与结构化数据仍用 title，避免长标题在搜索结果被截断）。 */
+  seoTitle?: string;
   /** meta description + 列表卡片 + Article.description（≤ ~155 字） */
   description: string;
   /** 目标关键词（仅内部备注 / 可选 meta，不强依赖） */
